@@ -1,0 +1,17 @@
+{
+ "name": "Upstate 88",
+ "short_name": "Upstate 88",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "any",
+ "background_color": "#0b0416",
+ "theme_color": "#0b0416",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
