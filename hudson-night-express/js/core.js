@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = 9;
+const VERSION = 10;
 /* core.js: maths, saved settings, input (keys, pad, touch), and all sound (synthesised, no files) */
 const { sin, cos, abs, min, max, floor, ceil, hypot, atan2, sqrt, pow, PI } = Math;
 let random = Math.random; // swapped for a seeded one while drawing, so both eyes see the same sparks
@@ -18,9 +18,9 @@ const $ = id => document.getElementById(id);
 /* ---------- saved progress ---------- */
 const Save = {
   key: 'hudson-night-express',
-  d: { unlocked: 0, ranks: {}, tops: {}, hats: ['cap'], hat: 'cap', bank: 0, peels: ['wood'], peel: 'wood', tone: {}, log: {}, read: {}, daily: {}, boards: {}, name: '', mike: '', best: { rush: 0, surf: 0, derby: 0, boss: 0 }, seen: 0,
+  d: { unlocked: 0, ranks: {}, tops: {}, hats: ['cap'], hat: 'cap', bank: 0, peels: ['wood'], peel: 'wood', tone: {}, log: {}, read: {}, daily: {}, boards: {}, name: '', mike: '', marks: {}, met: {}, quiz: 0, fins: {}, best: { rush: 0, surf: 0, derby: 0, boss: 0 }, seen: 0,
     set: { sfx: 8, mus: 7, voc: 8, shake: matchMedia('(prefers-reduced-motion:reduce)').matches ? 3 : 10, flash: !matchMedia('(prefers-reduced-motion:reduce)').matches, heat: 1, btn: 1, ctl: 'swipe', gfx: 2, hap: true, s3: 'off', depth: 1, swap: false } },
-  load() { try { const o = JSON.parse(localStorage.getItem(this.key) || 'null'); if (o) { const s = { ...this.d.set, ...o.set }, b = { ...this.d.best, ...o.best }; Object.assign(this.d, o); this.d.set = s; this.d.best = b; } } catch (e) {} },
+  load() { try { const o = JSON.parse(localStorage.getItem(this.key) || 'null'); if (o) { const s = { ...this.d.set, ...o.set }, b = { ...this.d.best, ...o.best }; Object.assign(this.d, o); this.d.set = s; this.d.best = b; if (this.d.ranks[6] !== undefined && this.d.unlocked < 7) this.d.unlocked = 7; } } catch (e) {} },
   save() { try { localStorage.setItem(this.key, JSON.stringify(this.d)); } catch (e) {} }
 };
 Save.load();
