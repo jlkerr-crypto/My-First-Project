@@ -83,9 +83,23 @@ const buzz = p => { if (SET.hap && In.touch && navigator.vibrate) try { navigato
 const mtof = m => 440 * pow(2, (m - 69) / 12);
 const Snd = {
   c: null,
+  /* phones only let sound start from a finished tap, so every tap, click and key comes through here.
+     On an iPhone the Ring/Silent switch also mutes a page unless it asks to play the way a music app does. */
+  wake() { this.init(); this.media(); const c = this.c; if (!c) return; try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, c.sampleRate); s.connect(c.destination); s.start(); } catch (e) {} this.watch(); },
+  ios: /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
+  media() {
+    if (!this.ios) return; let a = this.el;
+    if (!a) { const n = 8000, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = (o, s) => { for (let i = 0; i < s.length; i++) b[o + i] = s.charCodeAt(i); }; w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
+      a = this.el = document.createElement('audio'); a.loop = true; a.setAttribute('playsinline', ''); a.setAttribute('x-webkit-airplay', 'deny'); a.disableRemotePlayback = true; a.src = URL.createObjectURL(new Blob([b], { type: 'audio/wav' })); }
+    if (a.paused && !document.hidden) { const p = a.play(); if (p) p.catch(() => {}); }
+  },
+  /* "running" with a clock that never moves means a dead audio device: throw it away and build a new one on the next tap */
+  watch() { if (this.wt) return; const c = this.c, t = c.currentTime; this.wt = setTimeout(() => { this.wt = 0; if (this.c === c && !document.hidden) this.stuck = c.state !== 'running' || c.currentTime - t < .05; }, 900); },
+  drop() { const c = this.c; this.stuck = false; this.c = null; this.talking = null; Mus.cur = null; Mus.id = null; try { c.close().catch(() => {}); } catch (e) {} },
   init() {
+    if (this.c && this.stuck) this.drop();
     if (this.c) { if (this.c.state !== 'running') this.c.resume().catch(() => {}); return; }
-    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     const c = this.c = new AC({ latencyHint: 'interactive' });
     const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.attack.value = .002; comp.release.value = .14; comp.connect(c.destination);
     this.sfx = c.createGain(); this.sfx.connect(comp);
@@ -93,7 +107,7 @@ const Snd = {
     const n = this.nb = c.createBuffer(1, c.sampleRate, c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = random() * 2 - 1;
     const ir = c.createBuffer(2, c.sampleRate * 1.3, c.sampleRate); for (let k = 0; k < 2; k++) { const q = ir.getChannelData(k); for (let i = 0; i < q.length; i++) q[i] = (random() * 2 - 1) * pow(1 - i / q.length, 3.2); }
     this.rev = c.createConvolver(); this.rev.buffer = ir; const rg = c.createGain(); rg.gain.value = .33; this.rev.connect(rg); rg.connect(comp);
-    this.vol(); c.resume().catch(() => {}); this.load(); if (Mus.want) { const w = Mus.want; Mus.id = null; Mus.play(w[0], w[1]); }
+    this.vol(); c.resume().catch(() => {}); if (!this.clips) this.load(); if (Mus.want) { const w = Mus.want; Mus.id = null; Mus.play(w[0], w[1]); }
   },
   vol() { if (!this.c) return; this.sfx.gain.value = pow(SET.sfx / 10, 1.5) * .85; this.mus.gain.value = pow(SET.mus / 10, 1.5) * .8; this.vox.gain.value = pow(SET.voc / 10, 1.3) * 1.9; },
   tone(f, o = {}) {

@@ -18,10 +18,14 @@ const dz = p => { Zc = p; worldXf(); };
 const cam = { x: 0, y: 0, zoom: 1, tz: 1, trauma: 0, kx: 0, ky: 0, rot: 0 };
 const Q = { scale: 1, slow: 0, fast: 0 };
 
+/* room taken by a phone's notch and home bar, in the picture's own units. Not used side by side: glasses have no notch */
+const SAFE = { t: 0, r: 0, b: 0, l: 0 };
 function resize() {
+  if (scrollX || scrollY) scrollTo(0, 0); document.documentElement.style.setProperty('--app', $('app').clientHeight + 'px');
   const box = $('stage').getBoundingClientRect(), ch = max(160, box.height); let cw = max(200, box.width); T3.full = SET.s3 === 'sbs' && cw / ch > 2.9; if (T3.full) cw /= 2; const asp = cw / ch;
   portrait = asp < 1;
   if (asp >= 1) { VH = 540; VW = clamp(540 * asp, 700, 1260); if (asp < 1.3) { VW = 700; VH = 700 / asp; } } else { VW = 600; VH = 600 / asp; }
+  const cs = getComputedStyle($('safe')), u = SET.s3 === 'sbs' && !portrait ? 0 : VH / ch; SAFE.t = (parseFloat(cs.paddingTop) || 0) * u; SAFE.r = (parseFloat(cs.paddingRight) || 0) * u; SAFE.l = (parseFloat(cs.paddingLeft) || 0) * u; SAFE.b = portrait ? 0 : (parseFloat(cs.paddingBottom) || 0) * u;
   GY = VH * (portrait ? .82 : .79);
   const dpr = min(devicePixelRatio || 1, 2.5), cap = (SET.s3 === 'off' ? [480, 640, 800] : [430, 540, 660])[SET.gfx], pxH = min(ch * dpr, portrait ? cap * 1.25 : cap) * Q.scale;
   S = pxH / VH; cv.width = Math.round(VW * S); cv.height = Math.round(VH * S);
