@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hudson Night Express</title>
+<meta name="claude:search" content="Hudson Night Express is a side-scrolling cartoon brawler. You play a night courier with a pizza peel, fighting rats, pigeons and other vermin along seven painted stops on the Hudson Line, each with its own boss. It also has four arcade modes: endless waves, river surfing, a batting game and a boss rush. The look is a 1930s travel poster with thick ink outlines. It has a side-by-side stereo 3D mode for XREAL and similar glasses, plus red-cyan. Plays on touch, keyboard and gamepad.">
+<meta name="description" content="Deliver one hot pizza up the Hudson Line. A cartoon brawler with seven stops, seven bosses and four arcade modes. Play on a phone, a computer or 3D glasses.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Hudson Night Express">
+<meta property="og:description" content="Deliver one hot pizza up the Hudson Line. A cartoon brawler with seven stops, seven bosses and four arcade modes. Play on a phone, a computer or 3D glasses.">
+<meta property="og:url" content="https://jlkerr-crypto.github.io/My-First-Project/hudson-night-express/">
+<meta property="og:image" content="https://jlkerr-crypto.github.io/My-First-Project/hudson-night-express/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hudson Night">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#170d2b">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Bungee&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+    <canvas id="gl"></canvas><canvas id="hud"></canvas>
+    <div id="corner"><button id="fs" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="pauseb" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div>
+    <div id="ui"></div>
+    <div id="boot"><b>HUDSON</b><span>Heating the oven</span></div>
+  </div>
+  <div id="deck">
+    <div id="stick"><div id="ring"></div><div id="nub"></div></div>
+    <div id="pads">
+      <button data-act="ult" class="u" aria-label="Call the Express"><svg viewBox="0 0 24 24"><path d="M4 17V8q0-3 4-3h4q8 0 8 9v3zM4 12h15M8 20h1M15 20h1"/></svg></button>
+      <button data-act="dash" class="d" aria-label="Dash"><svg viewBox="0 0 24 24"><path d="M5 6l6 6-6 6M12 6l6 6-6 6"/></svg></button>
+      <button data-act="jump" class="j" aria-label="Jump"><svg viewBox="0 0 24 24"><path d="M12 20V5M5 12l7-7 7 7"/></svg></button>
+      <button data-act="atk" class="a" aria-label="Swing the peel"><svg viewBox="0 0 24 24"><path d="M4 20l7-7M10 9l5-5q4 0 5 5l-5 5z"/></svg></button>
+    </div>
+  </div>
+</div>
+<script src="js/core.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/chars.js"></script>
+<script src="js/world.js"></script>
+<script src="js/game.js"></script>
+<script src="js/modes.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
