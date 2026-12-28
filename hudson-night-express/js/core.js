@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = 10;
+const VERSION = 11;
 /* core.js: maths, saved settings, input (keys, pad, touch), and all sound (synthesised, no files) */
 const { sin, cos, abs, min, max, floor, ceil, hypot, atan2, sqrt, pow, PI } = Math;
 let random = Math.random; // swapped for a seeded one while drawing, so both eyes see the same sparks
@@ -24,6 +24,7 @@ const Save = {
   save() { try { localStorage.setItem(this.key, JSON.stringify(this.d)); } catch (e) {} }
 };
 Save.load();
+if (/[?&]pass\b/.test(location.search)) Save.d.unlocked = 20; /* a backstage pass: every stop open */
 const SET = Save.d.set;
 
 /* ---------- input ---------- */

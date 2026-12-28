@@ -165,3 +165,4 @@ textarea{font:600 18px/1.3 "Barlow Condensed",sans-serif;width:100%;border-radiu
 @media(orientation:portrait){.wide header{align-items:center}.wide header .tabs{order:3;width:100%}.wide header .b{margin-left:auto}}
 @media(orientation:landscape) and (max-width:740px){.menu .row:not(.two){gap:5px}.menu .row:not(.two) .b{font-size:12.5px;padding-inline:2px}}
 .s3 #s-guide>.lead,.s3 #s-guide h3,.s3 .signs,.s3 .field{padding-inline:46px}
+@media(orientation:portrait) and (max-width:700px){.menu .row:not(.two){grid-template-columns:repeat(6,1fr)}.menu .row:not(.two) .b:nth-child(n){grid-column:span 2}}
