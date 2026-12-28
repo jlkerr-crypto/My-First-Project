@@ -17,8 +17,8 @@ const $ = id => document.getElementById(id);
 /* ---------- saved progress ---------- */
 const Save = {
   key: 'hudson-night-express',
-  d: { unlocked: 0, ranks: {}, tops: {}, hats: ['cap'], hat: 'cap', best: { rush: 0, surf: 0, derby: 0, boss: 0 }, seen: 0,
-    set: { sfx: 8, mus: 6, shake: matchMedia('(prefers-reduced-motion:reduce)').matches ? 3 : 10, flash: !matchMedia('(prefers-reduced-motion:reduce)').matches, heat: 1, btn: 1, gfx: 2, hap: true, s3: 'off', depth: 1, swap: false } },
+  d: { unlocked: 0, ranks: {}, tops: {}, hats: ['cap'], hat: 'cap', bank: 0, peels: ['wood'], peel: 'wood', tone: {}, log: {}, read: {}, daily: {}, boards: {}, name: '', mike: '', best: { rush: 0, surf: 0, derby: 0, boss: 0 }, seen: 0,
+    set: { sfx: 8, mus: 7, voc: 8, shake: matchMedia('(prefers-reduced-motion:reduce)').matches ? 3 : 10, flash: !matchMedia('(prefers-reduced-motion:reduce)').matches, heat: 1, btn: 1, gfx: 2, hap: true, s3: 'off', depth: 1, swap: false } },
   load() { try { const o = JSON.parse(localStorage.getItem(this.key) || 'null'); if (o) { const s = { ...this.d.set, ...o.set }, b = { ...this.d.best, ...o.best }; Object.assign(this.d, o); this.d.set = s; this.d.best = b; } } catch (e) {} },
   save() { try { localStorage.setItem(this.key, JSON.stringify(this.d)); } catch (e) {} }
 };
@@ -50,7 +50,7 @@ addEventListener('keydown', e => {
   const a = In.map[e.code]; if (!a) return;
   if (/INPUT|SELECT/.test(e.target.tagName) && a !== 'pause') return;
   if (Game.playing) { e.preventDefault(); if (!e.repeat) In.press(a); }
-  else if (a === 'pause' && !e.repeat) UI.back(); else if (/^Arrow/.test(e.code) && e.target.type !== 'range') { e.preventDefault(); UI.nav((a === 'right') - (a === 'left'), (a === 'down') - (a === 'up')); }
+  else if (a === 'pause' && !e.repeat) UI.back(); else if (/^Arrow/.test(e.code) && !/INPUT/.test(e.target.tagName)) { e.preventDefault(); UI.nav((a === 'right') - (a === 'left'), (a === 'down') - (a === 'up')); }
 });
 addEventListener('keyup', e => { const a = In.map[e.code]; if (a) In.release(a); });
 addEventListener('blur', () => { In.clear(); if (Game.playing) UI.pause(); });
@@ -89,13 +89,13 @@ const Snd = {
     const c = this.c = new AC({ latencyHint: 'interactive' });
     const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.attack.value = .002; comp.release.value = .14; comp.connect(c.destination);
     this.sfx = c.createGain(); this.sfx.connect(comp);
-    this.mus = c.createGain(); this.musF = c.createBiquadFilter(); this.musF.type = 'lowpass'; this.musF.frequency.value = 18000; this.mus.connect(this.musF); this.musF.connect(comp);
+    this.mus = c.createGain(); this.musD = c.createGain(); this.vox = c.createGain(); this.vox.connect(comp); this.musF = c.createBiquadFilter(); this.musF.type = 'lowpass'; this.musF.frequency.value = 18000; this.mus.connect(this.musF); this.musF.connect(this.musD); this.musD.connect(comp);
     const n = this.nb = c.createBuffer(1, c.sampleRate, c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = random() * 2 - 1;
     const ir = c.createBuffer(2, c.sampleRate * 1.3, c.sampleRate); for (let k = 0; k < 2; k++) { const q = ir.getChannelData(k); for (let i = 0; i < q.length; i++) q[i] = (random() * 2 - 1) * pow(1 - i / q.length, 3.2); }
     this.rev = c.createConvolver(); this.rev.buffer = ir; const rg = c.createGain(); rg.gain.value = .33; this.rev.connect(rg); rg.connect(comp);
-    this.vol(); c.resume().catch(() => {});
+    this.vol(); c.resume().catch(() => {}); this.load(); if (Mus.want) { const w = Mus.want; Mus.id = null; Mus.play(w[0], w[1]); }
   },
-  vol() { if (!this.c) return; this.sfx.gain.value = pow(SET.sfx / 10, 1.5) * .85; this.mus.gain.value = pow(SET.mus / 10, 1.5) * .5; },
+  vol() { if (!this.c) return; this.sfx.gain.value = pow(SET.sfx / 10, 1.5) * .85; this.mus.gain.value = pow(SET.mus / 10, 1.5) * .8; this.vox.gain.value = pow(SET.voc / 10, 1.3) * 1.9; },
   tone(f, o = {}) {
     const c = this.c; if (!c || c.state !== 'running') return;
     const t = o.at || c.currentTime, d = o.d || .1, os = c.createOscillator(), g = c.createGain();
@@ -114,8 +114,25 @@ const Snd = {
     s.connect(f); f.connect(g); g.connect(o.out || this.sfx); if (o.rev) { const r = c.createGain(); r.gain.value = o.rev; g.connect(r); r.connect(this.rev); }
     s.start(t, random() * .8); s.stop(t + d + .03);
   },
+  /* ---- recordings: one file holds every effect; the exact start of each is found by ear, so to speak ---- */
+  dec(b) { return new Promise((y, n) => this.c.decodeAudioData(b, y, n)); },
+  async load() { try { const [m, b] = await Promise.all([fetch('snd/sfx.json').then(r => r.json()), fetch('snd/sfx.mp3').then(r => r.arrayBuffer())]), buf = await this.dec(b), d = buf.getChannelData(0), sr = buf.sampleRate, C = {}; for (const k in m) C[k] = m[k].map(([t, l]) => { let i = max(0, floor((t - .05) * sr)); const e = floor((t + .13) * sr); while (i < e && abs(d[i]) < .03) i++; return [max(0, i / sr - .002), l]; }); this.buf = buf; this.clips = C; } catch (e) {} },
+  smp(k, v = 1, r = 1, at = 0) { const C = this.clips && this.clips[k], c = this.c; if (!C || c.state !== 'running') return; let i = floor(random() * C.length); if (i === this['_' + k] && C.length > 1) i = (i + 1) % C.length; this['_' + k] = i; const s = c.createBufferSource(), g = c.createGain(); s.buffer = this.buf; s.playbackRate.value = r * rnd(.96, 1.04); g.gain.value = v; s.connect(g); g.connect(this.sfx); s.start(at || c.currentTime, C[i][0], C[i][1]); },
+  /* ---- voices: one at a time, and the band plays softer underneath ---- */
+  vc: new Map(),
+  clip(id) { if (!this.vc.has(id)) { if (this.vc.size > 40) this.vc.delete(this.vc.keys().next().value); this.vc.set(id, fetch(`snd/vo/${id}.mp3`).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => this.dec(b)).catch(() => null)); } return this.vc.get(id); },
+  async say(id, o = {}) { if (!this.c || !SET.voc) return 0; const c = this.c; if (this.talking && !o.force) return 0; const tk = this.tk = {}; const b = await this.clip(id); if (!b || this.tk !== tk || c.state !== 'running') return 0; this.hush(); const s = c.createBufferSource(); s.buffer = b; s.playbackRate.value = o.r || 1; const g = c.createGain(); g.gain.value = o.v || 1; s.connect(g); g.connect(this.vox); if (o.rev) g.connect(this.rev); s.start(); this.talking = s; this.musD.gain.setTargetAtTime(.38, c.currentTime, .06); s.onended = () => { if (this.talking === s) { this.talking = null; this.musD.gain.setTargetAtTime(1, c.currentTime, .25); } }; return b.duration; },
+  hush() { if (this.talking) { const s = this.talking; this.talking = null; try { s.stop(); } catch (e) {} if (this.c) this.musD.gain.setTargetAtTime(1, this.c.currentTime, .2); } },
+  RICH: {
+    hit(S, a, b) { const r = 1 + min(b, 24) * .011; if (a >= .6) { S.smp('punch', 1.15, .92); S.smp('wood', .85, .9 * r); } else { S.smp('jab', .85, 1.06 * r); S.smp('plank', .55, 1.1 * r); } S.tone(170 + a * 60, { to: 40, d: .12 + a * .16, v: .55 + a * .3 }); if (b > 5) S.tone(330 * pow(1.045, min(b, 24)), { d: .05, type: 'square', v: .06, lp: 2600 }); },
+    swing: S => S.smp('whoosh', .3, 1.35), big: S => S.smp('whoosh', .6, .85), jump: S => { S.smp('spring', .16, 1.6); S.smp('whoosh', .16, 1.7); }, jump2: S => { S.smp('spring', .26, 2); S.smp('whoosh', .2, 2); }, land: S => S.smp('soft', .45, 1), dash: S => { S.smp('whoosh', .75, 1.25); S.smp('zip', .22, 1.5); },
+    coin(S, a) { S.smp('coin', .3, 1 + min(a, 14) * .03); S.tone(988 * pow(1.06, min(a, 14)), { d: .16, type: 'square', v: .045, rev: .3 }); }, parry(S) { S.smp('metal', .8, 1.5); S.smp('slap', .7, 1.1); S.tone(1870, { d: .45, v: .16, rev: .7 }); S.tone(220, { to: 60, d: .15, v: .5 }); }, clang(S) { S.smp('plate', .8, 1.1); S.smp('tin', .6, 1); }, bat(S) { S.smp('wood', 1.2, 1.3); S.smp('slap', .8, .9); S.noise({ f: 900, d: .3, v: .1, rev: 1 }); },
+    hurt(S) { S.smp('punch', 1.2, .8); S.smp('squish', .8, .8); S.tone(420, { to: 85, d: .26, type: 'sawtooth', v: .14, lp: 1400 }); }, splat(S) { S.smp('squish', .7, 1.1); S.smp('pop', .5, .9); }, boom(S) { S.smp('boom', 1.1, .9); S.smp('slam', .9, .8); S.tone(110, { to: 24, d: .6, v: .7 }); }, ding(S) { S.smp('ding', .9, 1); }, honk(S) { S.smp('duck', 1, .72); S.smp('duck', .8, .8, S.c.currentTime + .17); }, coo(S) { S.smp('wing', .4, 1); S.smp('bird', .3, .8); }, roar(S, a) { S.smp('roar', 1, 1 - a * .25); },
+    laser(S) { S.smp('electric', .8, .9); S.tone(1500, { to: 190, d: .4, type: 'sawtooth', v: .12, lp: 4000, lpTo: 500 }); }, splash: S => S.smp('splash', .9, 1), heat(S) { S.smp('match', .8, 1); S.smp('sizzle', .55, 1); S.tone(200, { to: 900, d: .35, type: 'sawtooth', v: .08, lp: 2600 }); }, whistle: S => S.smp('whistle', .9, 1), train(S) { S.smp('whistle', 1, .85); S.noise({ f: 160, d: 2, v: .7, type: 'lowpass', a: .3 }); for (let i = 0; i < 9; i++) S.smp('plate', .3, .6, S.c.currentTime + .35 + i * .13 + (i % 2) * .04); },
+    win(S) { S.smp('clap', .9, 1); return true; }, ui: S => S.smp('click', .5, 1), ui2: S => { S.smp('ok', .6, 1); }, stamp: S => S.smp('stamp', 1, .9), crowd(S, a) { S.smp('crowd', .9 * (a || 1), 1); S.smp('clap', .6, 1); }, eat(S) { S.smp('eat', .9, 1); S.tone(784, { d: .2, type: 'triangle', v: .15, at: S.c.currentTime + .25, rev: .3 }); }, thunder: S => S.smp('thunder', 1, 1), ping(S) { S.tone(1175, { d: .09, v: .14 }); S.tone(1568, { d: .16, v: .12, at: S.c.currentTime + .09, rev: .2 }); }, photo: S => S.smp('camera', .8, 1), cash: S => S.smp('cash', .9, 1), smash: S => S.smp('glass', .7, 1), type: S => S.smp('type', .4, 1)
+  },
   play(n, a = 0, b = 0) {
-    if (!this.c) return; const T = (f, o) => this.tone(f, o), N = o => this.noise(o), t = this.c.currentTime;
+    if (!this.c || this.c.state !== 'running') return; const R = this.RICH[n]; if (R && this.clips) { if (R(this, a, b) !== true) return; } else if (n === 'ping') this.RICH.ping(this); const T = (f, o) => this.tone(f, o), N = o => this.noise(o), t = this.c.currentTime;
     switch (n) {
       case 'hit': { const p = 1 + a * .5, up = pow(1.045, min(b, 24)); T(190 * p, { to: 42, d: .13 + a * .1, v: .85 }); N({ f: 2600, to: 500, d: .055 + a * .05, v: .75, q: .5 }); N({ f: 5200, d: .02, v: .5, type: 'highpass' }); T(330 * up, { to: 210 * up, d: .07, type: 'square', v: .13, lp: 2600 }); if (a > .6) { T(70, { to: 28, d: .36, v: .95 }); N({ f: 320, d: .28, v: .6, type: 'lowpass', rev: .5 }); } break; }
       case 'swing': N({ f: 700 + a * 260, to: 2600, d: .11, v: .2, q: 1.6 }); break;
@@ -158,62 +175,18 @@ const Snd = {
   }
 };
 
-/* ---------- music: a tiny band that plays harder as the pizza gets hotter ---------- */
-const CH = { m7: [0, 3, 7, 10], '7': [0, 4, 7, 10], M7: [0, 4, 7, 11], m: [0, 3, 7, 12], M: [0, 4, 7, 12], d: [0, 3, 6, 9], s: [0, 5, 7, 12] };
-const SONGS = {
-  title: { bpm: 104, sw: .16, root: 38, prog: [[0, 'm7'], [5, '7'], [10, 'M7'], [3, 'M7'], [8, 'M7'], [2, 'd'], [7, '7'], [0, 'm7']], k: 'x...x...x...x...', s: '....x.......x...', h: '..x...x...x...x.', b: 'walk', lead: 'triangle', keys: 'triangle', scale: [0, 2, 3, 5, 7, 8, 10], seed: 5 },
-  grand: { bpm: 142, sw: .2, root: 36, prog: [[0, 'm7'], [0, 'm7'], [5, 'm7'], [0, 'm7'], [8, '7'], [7, '7'], [0, 'm7'], [7, '7']], k: 'x...x...x...x...', s: '....x.......x..x', h: 'x...x.x.x...x.x.', b: 'walk', lead: 'sawtooth', keys: 'square', scale: [0, 3, 5, 6, 7, 10], seed: 11 },
-  harlem: { bpm: 118, sw: .06, root: 33, prog: [[0, 'm7'], [5, '7'], [0, 'm7'], [5, '7'], [8, 'M7'], [7, 'm7'], [5, 'm7'], [7, '7']], k: 'x...x...x...x...', s: '....x.......x...', h: '..x...x...x...xx', b: 'funk', lead: 'square', keys: 'sawtooth', scale: [0, 2, 3, 5, 7, 9, 10], seed: 23 },
-  bronx: { bpm: 132, sw: 0, root: 36, prog: [[0, 'M'], [5, 'M'], [0, 'M'], [7, '7'], [9, 'm'], [5, 'M'], [7, '7'], [0, 'M']], k: 'x...x...x...x.x.', s: '....x..x....x...', h: 'x.x.x.x.x.x.x.x.', b: 'march', lead: 'square', keys: 'square', scale: [0, 2, 4, 5, 7, 9, 11], seed: 8 },
-  river: { bpm: 164, sw: 0, root: 40, prog: [[0, 'm'], [0, 'm'], [10, 'M'], [10, 'M'], [8, 'M'], [8, 'M'], [7, 'M'], [7, '7']], k: 'x.......x.x.....', s: '....x.x.....x...', h: 'x.x.x.x.x.x.x.x.', b: 'surf', lead: 'twang', keys: 'triangle', scale: [0, 1, 4, 5, 7, 8, 10], seed: 31 },
-  hollow: { bpm: 108, sw: .1, root: 37, prog: [[0, 'm'], [1, 'M'], [0, 'm'], [6, 'd'], [8, 'M'], [7, '7'], [0, 'm'], [11, 'd']], k: 'x.....x...x.....', s: '....x.......x...', h: '..x...x...x...x.', b: 'creep', lead: 'theremin', keys: 'triangle', scale: [0, 2, 3, 5, 7, 8, 11], seed: 13 },
-  bear: { bpm: 126, sw: .1, root: 38, prog: [[0, 'M7'], [9, 'm7'], [5, 'M7'], [7, '7'], [4, 'm7'], [9, 'm7'], [2, 'm7'], [7, '7']], k: 'x...x..xx...x...', s: '....x.......x...', h: 'xxxxxxxxxxxxxxxx', b: 'funk', lead: 'bell', keys: 'triangle', scale: [0, 2, 4, 7, 9], seed: 42 },
-  pough: { bpm: 136, sw: 0, root: 33, prog: [[0, 'm'], [8, 'M'], [3, 'M'], [10, 'M'], [0, 'm'], [8, 'M'], [5, 'm'], [7, 'M']], k: 'x...x...x...x...', s: '....x.......x...', h: '..x...x...x...x.', b: 'pulse', lead: 'sawtooth', keys: 'sawtooth', scale: [0, 2, 3, 5, 7, 8, 10], seed: 77 }
-};
+/* ---------- music: each stop has its own band, in two layers. The second comes in as the pizza heats up. ---------- */
+const LEN = { title: 36.923084, grand: 25.6, harlem: 33.684218, bronx: 30, river: 23.13254, hollow: 34.285714, bear: 30.967732, pough: 28.235283 };
 const Mus = {
-  song: null, step: 0, next: 0, lvl: 1, boss: false, mel: null,
-  play(id, boss = false) {
-    this.boss = boss; const s = SONGS[id]; if (this.id === id && this.on) return; this.id = id; this.song = s; this.step = 0; this.on = true; this.next = 0;
-    const r = rng(s.seed), n = s.scale.length; this.mel = [];
-    const mk = d => { const out = []; let p = n + floor(r() * 4); for (let i = 0; i < 32; i++) { if (r() < (i % 4 === 0 ? .72 : i % 2 === 0 ? d : d * .28)) { p += floor(r() * 5) - 2; p = clamp(p, 2, n * 2 + 2); out.push([p, r() < .25 ? 4 : r() < .5 ? 2 : 1]); } else out.push(null); } return out; };
-    const A = mk(.45), B = mk(.62); this.mel = [A, B, A, mk(.35)];
-    if (!this.iv) this.iv = setInterval(() => this.tick(), 45);
+  lvl: 1, id: null, want: null, boss: false, cur: null, cache: new Map(), HOT: { title: 1.8, river: 1.6, bear: 1.4, bronx: .8 },
+  get(id) { if (!this.cache.has(id)) { if (this.cache.size > 2) { const k = [...this.cache.keys()].find(q => q !== this.id); this.cache.delete(k); } this.cache.set(id, Promise.all(['a', 'b'].map(t => fetch(`snd/mus/${id}_${t}.mp3`).then(r => r.arrayBuffer()).then(b => Snd.dec(b)))).catch(() => { this.cache.delete(id); return null; })); } return this.cache.get(id); },
+  async play(id, boss = false) {
+    this.want = [id, boss]; this.boss = boss; if (!Snd.c) return; if (this.id === id && this.cur) { for (const s of this.cur.s) s.playbackRate.setTargetAtTime(boss ? 1.06 : 1, Snd.c.currentTime, .2); return; }
+    this.fade(); this.id = id; const b = await this.get(id), c = Snd.c; if (!b || this.id !== id || this.cur) return; const t = c.currentTime + .05, o = { s: [], g: [] };
+    b.forEach((x, i) => { const s = c.createBufferSource(), g = c.createGain(); s.buffer = x; s.loop = true; s.loopStart = .3; s.loopEnd = .3 + LEN[id]; s.playbackRate.value = this.boss ? 1.06 : 1; g.gain.value = 0; g.gain.setTargetAtTime(i ? 0 : 1, t, .12); s.connect(g); g.connect(Snd.mus); s.start(t, .3); o.s.push(s); o.g.push(g); }); this.cur = o; this.last = -1;
   },
-  stop() { this.on = false; },
+  fade() { const o = this.cur; this.cur = null; if (o) { const t = Snd.c.currentTime; o.g.forEach(g => g.gain.setTargetAtTime(0, t, .12)); o.s.forEach(s => s.stop(t + .8)); } },
+  stop() { this.want = null; this.fade(); this.id = null; },
   duck(on) { if (Snd.c) Snd.musF.frequency.setTargetAtTime(on ? 520 : 18000, Snd.c.currentTime, .09); },
-  tick() {
-    const c = Snd.c; if (!c || !this.on || c.state !== 'running' || document.hidden) return;
-    if (this.next < c.currentTime - .3) this.next = c.currentTime + .06;
-    while (this.next < c.currentTime + .17) { this.beat(this.next); const s16 = 60 / (this.song.bpm * (this.boss ? 1.09 : 1)) / 4, sw = this.song.sw; this.next += s16 * (this.step % 2 === 0 ? 1 + sw : 1 - sw); this.step++; }
-  },
-  beat(t) {
-    const S = this.song, i = this.step % 16, bar = floor(this.step / 16), [off, q] = S.prog[bar % S.prog.length], ch = CH[q], rt = S.root + off, o = Snd.mus, L = this.lvl + (this.boss ? 1 : 0), s16 = 15 / S.bpm;
-    const T = (f, a) => Snd.tone(f, { ...a, at: t, out: o }), N = a => Snd.noise({ ...a, at: t, out: o });
-    if (S.k[i] === 'x' && (L > 0 || i % 8 === 0)) { T(150, { to: 40, d: .16, v: .9 }); N({ f: 3000, d: .012, v: .25 }); }
-    if (S.s[i] === 'x' && L > 0) { N({ f: 1900, d: .13, v: .42, q: .6 }); T(210, { to: 130, d: .08, v: .3, type: 'triangle' }); }
-    if (S.h[i] === 'x') N({ f: 8500, d: i % 8 === 6 ? .1 : .032, v: S === SONGS.bear ? .16 : .13, type: 'highpass' });
-    if (L > 2 && i % 2 === 1) N({ f: 9500, d: .02, v: .08, type: 'highpass' });
-    if (this.boss && bar % 4 === 3 && i > 11) N({ f: 700 + i * 60, d: .07, v: .5 });
-    /* bass */
-    const bn = (m, d, v = .5) => T(mtof(m), { d, v, type: S.b === 'pulse' ? 'sawtooth' : 'triangle', lp: S.b === 'pulse' ? 700 : 900, q: 3 });
-    if (S.b === 'walk' && i % 4 === 0) { const w = [0, ch[1], ch[2], ch[3] - 12 * (bar % 2)]; bn(rt + w[i / 4], s16 * 3.6, .62); }
-    if (S.b === 'funk' && 'x..x..x.x.x..xx.'[i] === 'x') bn(rt + (i === 6 || i === 13 ? 12 : i === 10 ? 10 : 0), s16 * 1.3, .6);
-    if (S.b === 'march' && i % 4 === 0) bn(rt + (i % 8 ? 7 : 0), s16 * 2.4, .6);
-    if (S.b === 'surf' && i % 2 === 0) bn(rt + [0, 0, 7, 0, 12, 7, 0, 7][i / 2], s16 * 1.5, .55);
-    if (S.b === 'creep' && (i === 0 || i === 6 || i === 10)) bn(rt + (i === 10 ? 6 : 0), s16 * 4, .6);
-    if (S.b === 'pulse' && i % 2 === 0) bn(rt + (i % 8 === 6 ? 12 : 0), s16 * 1.4, .34);
-    /* keys */
-    const stab = S.b === 'funk' ? (i === 4 || i === 7 || i === 12) : S.b === 'march' ? i % 4 === 2 : S.b === 'surf' ? (i === 4 || i === 6 || i === 12) : S.b === 'pulse' ? i % 4 === 0 : (i === 3 || i === 10);
-    if (stab && L > 0) for (const n of ch) T(mtof(rt + 24 + n), { d: s16 * (S.b === 'pulse' ? 3.6 : 1.7), type: S.keys, v: S.keys === 'triangle' ? .13 : .045, lp: 1500 + L * 500, rev: .25 });
-    if (S.b === 'pulse' && L > 1) T(mtof(rt + 36 + ch[(i * 3) % 4] + (i % 8 > 3 ? 12 : 0)), { d: s16 * 1.4, type: 'square', v: .045, lp: 2600, rev: .3 });
-    /* lead */
-    const m = this.mel[floor(bar / 2) % 4][(bar % 2) * 16 + i];
-    if (m && (L > 1 || bar % 8 > 3)) {
-      const sc = S.scale, d = s16 * m[1] * 1.1, f = mtof(S.root + 24 + 12 * floor(m[0] / sc.length) + sc[m[0] % sc.length]), v = .1 + L * .012;
-      if (S.lead === 'theremin') T(f, { d: d * 2.2, v: v * 1.6, vib: .018, a: .05, rev: .8 });
-      else if (S.lead === 'bell') { T(f * 2, { d: .5, v: v, rev: .6 }); T(f * 5.4, { d: .12, v: v * .35 }); }
-      else if (S.lead === 'twang') for (let k = 0; k < 2; k++) Snd.tone(f, { at: t + k * s16 * .5, d: .16, type: 'sawtooth', lp: 3400, lpTo: 500, v: v * 1.1, out: o, rev: .7 });
-      else T(f, { d, type: S.lead, lp: 2400, v: v * (S.lead === 'triangle' ? 1.7 : .8), vib: d > .2 ? .008 : 0, rev: .35 });
-    }
-  }
+  tick() { if (!this.cur) return; const v = (this.boss ? 1 : this.id === 'title' ? .75 : [0, .3, .75, 1, 1.1][clamp(this.lvl, 0, 4)]) * (this.HOT[this.id] || 1); if (v !== this.last) { this.last = v; this.cur.g[1].gain.setTargetAtTime(v, Snd.c.currentTime, .35); } }
 };

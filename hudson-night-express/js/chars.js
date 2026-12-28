@@ -15,14 +15,15 @@ const HATS = {
 };
 
 /* ---------- the night courier ---------- */
+const act0 = h => h.sw || h.slam || h.anim === 'dash' || h.anim === 'air' || h.anim === 'surf';
 function drawHero(h, t) {
   const heat = h.tier || 0, run = h.anim === 'run', air = h.anim === 'air', dash = h.anim === 'dash', surf = h.anim === 'surf', ph = h.ph || 0;
-  const br = sin(t * 3.4) * 1.2, bob = run ? -abs(sin(ph)) * 5 : br * .5, lean = dash ? .34 : run ? .13 : surf ? .1 : air ? clamp((h.vy || 0) * .00018, -.12, .16) : 0, g = P.g;
+  const br = sin(t * 3.4) * 1.2, bob = run ? -abs(sin(ph)) * 5.5 : h.joy ? -abs(sin(t * 9)) * 9 : (h.sw && h.twist < 0 ? 3 : 0) + br * .5, tw = h.sw ? h.twist || 0 : 0, dance = h.joy ? sin(t * 9) : 0, lean = dance * .16 + tw * .26 + (dash ? .34 : h.skid ? -.3 : run ? .15 : surf ? .1 : air ? clamp((h.vy || 0) * .00018, -.12, .16) : 0), g = P.g, phone = h.phone > 0 && !act0(h);
   if (surf) { g.save(); g.translate(0, 3); g.rotate(h.tilt || 0); P.box(-56, -7, 112, 12, 5, '#f2dfb8'); P.box(-52, -5, 104, 4, 2, '#e5383b', 0); g.restore(); }
   /* legs */
-  let l1, l2; if (surf) { l1 = [-23, -7]; l2 = [22, -7]; } else if (run) { l1 = [cos(ph) * 21, -max(0, sin(ph)) * 17]; l2 = [-cos(ph) * 21, -max(0, -sin(ph)) * 17]; } else if (air) { l1 = [-13, -13]; l2 = [15, -20]; } else if (dash) { l1 = [-30, -9]; l2 = [-13, -4]; } else if (h.sw) { l1 = [-19, 0]; l2 = [19, 0]; } else { l1 = [-10, 0]; l2 = [11, 0]; }
+  let l1, l2; if (surf) { l1 = [-23, -7]; l2 = [22, -7]; } else if (run) { l1 = [cos(ph) * 21, -max(0, sin(ph)) * 17]; l2 = [-cos(ph) * 21, -max(0, -sin(ph)) * 17]; } else if (air) { l1 = [-13, -13]; l2 = [15, -20]; } else if (dash) { l1 = [-30, -9]; l2 = [-13, -4]; } else if (h.sw) { l1 = [-19, 0]; l2 = [19, 0]; } else if (h.skid) { l1 = [-26, 0]; l2 = [24, -5]; } else { l1 = [-10, 0]; l2 = [11, h.idleT > 6 && !phone ? -max(0, sin(t * 11)) * 5 : 0]; }
   const leg = (f, c) => { P.limb(f[0] > 0 ? 6 : -6, -30 + bob, f[0] * .7 + 7, (f[1] - 30) / 2, f[0], f[1] - 7, 10, c); P.shape('#5c2d20', q => { q.moveTo(f[0] - 9, f[1]); q.quadraticCurveTo(f[0] - 10, f[1] - 13, f[0] + 2, f[1] - 12); q.quadraticCurveTo(f[0] + 16, f[1] - 10, f[0] + 16, f[1]); q.closePath(); }); };
-  const pa = h.pa === undefined ? -2.3 : h.pa, act = h.sw || h.slam || dash, hx = (act ? 9 : 15) + cos(pa) * (act ? 21 : 10), hy = (act ? -48 : -38) + sin(pa) * (act ? 18 : 6), held = () => { g.save(); g.translate(hx, hy); g.rotate(pa); peel(heat, h.reach || 1, t); g.restore(); };
+  const pa = h.pa === undefined ? -2.3 : h.pa, act = h.sw || h.slam || dash, hx = (act ? 9 : 15) + cos(pa) * (act ? 21 : 10), hy = (act ? -48 : -38) + sin(pa) * (act ? 18 : 6), held = () => { g.save(); g.translate(hx, hy); g.rotate(pa); (PEELART[h.peel] || PEELART.wood)(heat, h.reach || 1, t); g.restore(); };
   leg(l1, '#1c2c69');
   g.save(); g.translate(0, bob); g.rotate(lean); if (!act) held();
   /* pizza box backpack */
@@ -38,17 +39,29 @@ function drawHero(h, t) {
   P.ell(1, -79, 24, 21, '#f6bd8e'); P.ell(-17, -78, 5, 6.5, '#eaa676', 0, 2.4); P.shape('#5b2a1c', q => { q.moveTo(-24, -89); q.quadraticCurveTo(-28, -72, -20, -68); q.quadraticCurveTo(-17, -80, -11, -88); q.closePath(); }, 2);
   P.ell(24, -75, 6.5, 5.5, '#f09a72', 0, 2.4);
   const mad = h.sw || dash ? .7 : h.hurtT > 0 ? undefined : .12;
-  if (h.hurtT > 0) { P.eye(6, -80, 7, { x: 1 }); P.eye(18, -80, 6, { x: 1 }); }
+  if (h.hurtT > 0) { P.eye(5, -79, 7.5, { pain: 1 }); P.eye(19, -79, 6.5, { pain: -1 }); }
+  else if (h.joy) { P.eye(5, -79, 7, { glee: 1 }); P.eye(19, -79, 6.2, { glee: 1 }); } else if (phone) { P.eye(5, -78, 7.6, { lx: .5, ly: 1.1, p: .5 }); P.eye(19, -78, 6.6, { lx: .4, ly: 1.1, p: .5 }); } else if (h.hp <= 2 && !h.sw && !h.blink) { P.eye(5, -79, 8.2, { lx: .3, ly: 0, p: .36, mad: -.5 }); P.eye(19.5, -79, 7.2, { lx: .3, ly: 0, p: .36, mad: .5 }); P.shape('#8fd8ff', q => { q.moveTo(-15, -84 + (t * 14) % 12); q.quadraticCurveTo(-20, -75 + (t * 14) % 12, -15, -74 + (t * 14) % 12); q.quadraticCurveTo(-10, -75 + (t * 14) % 12, -15, -84 + (t * 14) % 12); }, 1.6); }
   else if (h.blink) { P.eye(6, -80, 6, { shut: 1 }); P.eye(18, -80, 5, { shut: 1 }); }
   else { P.eye(5, -79, 8.2, { lx: .4, ly: air ? clamp((h.vy || 0) / 500, -1, 1) * .8 : 0, mad, p: .52 }); P.eye(19.5, -79, 7.2, { lx: .4, ly: air ? clamp((h.vy || 0) / 500, -1, 1) * .8 : 0, mad: mad === undefined ? undefined : -mad, p: .52 }); }
-  if (h.sw || h.grin) { P.shape('#fff', q => { q.moveTo(7, -69); q.quadraticCurveTo(15, -66, 21, -69); q.quadraticCurveTo(15, -61, 7, -69); }, 1.8); } else P.line([9, -67, 14, -65.5, 19, -67], 2.2);
-  g.save(); g.translate(-1, -5); HATS[h.hat || 'cap'].f(); g.restore();
+  if (h.hurtT > 0) P.ell(13, -65, 5, 4, '#7a1f3d', 0, 2); else if (h.sw && h.sw.heavy || h.joy || h.slam) P.shape('#7a1f3d', q => { q.moveTo(6, -70); q.quadraticCurveTo(14, -68, 22, -70); q.quadraticCurveTo(20, -56, 13, -56); q.quadraticCurveTo(7, -57, 6, -70); }, 2.2); else if (h.sw || h.grin) { P.shape('#fff', q => { q.moveTo(7, -69); q.quadraticCurveTo(15, -66, 21, -69); q.quadraticCurveTo(15, -61, 7, -69); }, 1.8); } else P.line([9, -67, 14, -65.5, 19, -67], 2.2);
+  g.save(); g.translate(-1, -5 + (h.hatY || 0)); g.rotate((h.hatY || 0) * -.012); HATS[h.hat || 'cap'].f(); g.restore();
   /* arms and the peel */
   const heldBack = h.sw || dash || air; if (act) held();
-  P.limb(-6, -54, heldBack ? 2 : -14, -40, heldBack ? hx - cos(pa) * 13 : -12 + (run ? cos(ph) * 12 : 0), heldBack ? hy - sin(pa) * 13 : -31, 9, '#24408f');
+  if (!phone) P.limb(-6, -54, heldBack ? 2 : -14, -40, heldBack ? hx - cos(pa) * 13 : -12 + (run ? cos(ph) * 12 : 0), heldBack ? hy - sin(pa) * 13 : -31, 9, '#24408f');
+  if (phone) { P.limb(-6, -54, 6, -36, 25, -50, 9, '#24408f'); g.save(); g.translate(28, -57); g.rotate(-.25); P.box(-6, -11, 13, 22, 3, '#1b1836', 2.4); P.box(-4, -8, 9, 16, 1, '#bff4ff', 0); g.restore(); P.ell(26, -50, 5.6, 5.6, '#fbead0', 0, 2.4); }
   P.limb(11, -54, 14 + cos(pa) * 5, -40, hx, hy, 10, '#4273ea'); P.ell(hx, hy, 6.5, 6.5, '#fbead0', 0, 2.6);
   g.restore();
 }
+/* ---------- things to hit vermin with ---------- */
+const PEELART = {
+  wood: (heat, k, t) => peel(heat, k, t),
+  cutter(heat, k, t) { P.limb(-22, 0, 0, 0, 34 * k, 0, 8, '#e5383b', 2.6); P.box(30 * k, -5, 16, 10, 3, '#c9d4e6', 2.4); const L = 66 * k; P.ell(L, 0, 23, 23, heat > 2 ? '#ff9a35' : heat > 1 ? '#ffd27a' : '#e4eef4'); P.ell(L, 0, 16, 16, heat > 1 ? '#fff3a0' : '#f8fdff', 0, 0); const a = t * 9; for (let i = 0; i < 3; i++) P.line([L + cos(a + i * 2.1) * 8, sin(a + i * 2.1) * 8, L + cos(a + i * 2.1) * 14, sin(a + i * 2.1) * 14], 2.4, '#9fb4c8'); P.ell(L, 0, 5, 5, '#ffc63a', 0, 2); },
+  iron(heat, k) { P.limb(-22, 0, 0, 0, 36 * k, 0, 8, '#3c3a55', 2.6); const L = 64 * k; P.ell(L, 0, 27, 26, '#4a4868'); P.ell(L + 1, 0, 19, 18, heat > 2 ? '#ff5a2a' : heat > 1 ? '#c24a3a' : '#33314c', 0, 1.8); P.ell(L - 6, -7, 6, 4, 'rgba(255,255,255,.22)', -.6, 0); P.ell(-20, 0, 4, 4, '#170d2b', 0, 0); },
+  pin(heat, k) { P.limb(-24, 0, 0, 0, 88 * k, 0, 6, '#e5383b', 2.6); P.box(20 * k, -11, 54 * k, 22, 9, heat > 2 ? '#ff9a35' : heat > 1 ? '#ffd27a' : '#e8b98a'); P.box(24 * k, -7, 46 * k, 4, 2, 'rgba(255,255,255,.35)', 0); P.text('MA', 47 * k, 3, 10, 'rgba(110,50,20,.8)'); },
+  plunger(heat, k) { P.limb(-24, 0, 0, 0, 56 * k, 0, 6, '#c98a4c', 2.6); const L = 54 * k; P.shape(heat > 2 ? '#ff7a1f' : '#c9383b', q => { q.moveTo(L, -9); q.quadraticCurveTo(L + 12, -24, L + 34, -24); q.quadraticCurveTo(L + 40, 0, L + 34, 24); q.quadraticCurveTo(L + 12, 24, L, 9); q.closePath(); }); P.ell(L + 33, 0, 6, 22, '#7a1f3d', 0, 2); P.poly([L - 6, -8, L + 1, -16, L + 4, -7, L + 9, -15, L + 9, -4], '#ffc63a', 2); },
+  fish(heat, k, t) { const w = sin(t * 14) * 2, L = 20 * k; P.poly([L - 34, 0, L - 52, -14, L - 46, 0, L - 52, 14], '#4c8f95'); P.shape(heat > 2 ? '#ffb07a' : '#8fd0d4', q => { q.moveTo(L - 36, 0); q.quadraticCurveTo(L + 10, -20 + w, L + 62 * k, -12); q.quadraticCurveTo(L + 88 * k, -4, L + 96 * k, 2); q.quadraticCurveTo(L + 60 * k, 17, L + 10, 14 + w); q.closePath(); }); for (let i = 0; i < 5; i++) P.poly([L + i * 14 - 5, -13, L + i * 14 + 1, -22, L + i * 14 + 7, -13], '#e9fbff', 2); P.eye(L + 70 * k, -4, 5, { x: 1 }); P.line([L + 6, -4, L + 30, -6], 2.4, '#fff'); },
+  door(heat, k, t) { P.limb(-22, 0, 0, 0, 34 * k, 0, 7, '#8f7f9e', 2.6); const L = 32 * k; P.box(L, -24, 52, 48, 7, '#eadfe4'); P.box(L + 6, -18, 32, 36, 5, heat > 1 ? '#ffb52e' : '#3c2f72', 2); P.eye(L + 15, -3, 5.5, { lx: .5, mad: .3 }); P.eye(L + 29, -3, 5.5, { lx: .5, mad: -.3 }); P.box(L + 42, -10, 6, 20, 2, '#58e07c', 1.6); }
+};
 function peel(heat, k, t) {
   P.limb(-24, 0, 0, 0, 40 * k, 0, 5, '#b26b35', 2.6); const L = 38 * k;
   P.shape(heat > 2 ? '#ff9a35' : heat > 1 ? '#ffd27a' : '#f2c78b', q => { q.moveTo(L, -7); q.quadraticCurveTo(L + 5, -21, L + 17, -21); q.lineTo(L + 38, -19); q.quadraticCurveTo(L + 50, 0, L + 38, 19); q.lineTo(L + 17, 21); q.quadraticCurveTo(L + 5, 21, L, 7); q.closePath(); });
@@ -58,7 +71,7 @@ function peel(heat, k, t) {
 
 /* ---------- regulars ---------- */
 const legs2 = (e, x, col, foot, w = 8, L = 14) => { const p = e.ph || 0, m = e.moving ? 1 : 0; for (const s of [-1, 1]) { const fx = s * x + cos(p + (s > 0 ? PI : 0)) * 9 * m, fy = -max(0, sin(p + (s > 0 ? PI : 0))) * 8 * m; P.limb(s * x * .8, -L - 6, s * x, -L / 2, fx, fy - 5, w, col); P.shape(foot, g => { g.moveTo(fx - 7, fy); g.quadraticCurveTo(fx - 7, fy - 9, fx + 3, fy - 9); g.quadraticCurveTo(fx + 12, fy - 7, fx + 12, fy); g.closePath(); }, 2.6); } };
-const mood = e => (e.dizzy ? { x: 1 } : { lx: .6, ly: .1, mad: e.tell > 0 ? .95 : .5 });
+const mood = e => { if (e.dizzy) return { x: 1 }; if (e.flash > .12 || e.stun > .12 && !e.boss) return { pain: 1 }; const w = Game.W, tm = w ? w.t : 0; if (e.tell > 0) return { lx: .7, ly: .1, mad: 1.05, p: .4 }; if (w && e.id && !e.boss) { if (w.smug > 0 && !e.hot) return { glee: 1 }; if (w.hero.tier > 2) return { fear: 1, lx: .3, mad: .6 }; } if ((tm + (e.id || 0) * .37) % 3.9 < .1) return { shut: 1 }; return { lx: .6, ly: w && e.id ? clamp((w.hero.y - e.y) / 160, -.8, .6) : .1, mad: .5 }; };
 const RIG = {
   rat(e, t) {
     const b = sin(t * 5 + e.id) * 1.5, open = e.pose === 'lunge' ? 1 : e.tell > 0 ? .5 : 0;
@@ -117,7 +130,7 @@ const RIG = {
     const ch = e.pose === 'charge', b = sin(t * 5 + e.id) * 1.4, wx = ch ? 34 : 14, wy = ch ? -42 : -86 + b; legs2(e, 7, '#33293f', '#33293f', 5, 14);
     P.poly([-24, -32, -46, -42, -40, -24], '#fbf2ea'); P.shape('#a9876a', g => { g.moveTo(-34, -34); g.quadraticCurveTo(-18, -57, 10, -47); g.quadraticCurveTo(28, -36, 17, -20); g.quadraticCurveTo(-10, -7, -34, -34); }); P.ell(9, -28, 10, 12, '#e4cdb2', 0, 0);
     P.limb(12, -36, ch ? 24 : 27, ch ? -50 : -58, wx, wy, 11, '#2b2238'); P.ell(wx + 3, wy - 3, 13, 11, '#2b2238'); P.ell(wx - 2, wy + 2, 6, 7, '#fbf2ea', .3, 0); const o = ch || e.tell > 0 ? 6 : 0; P.poly([wx + 13, wy - 8 - o * .4, wx + 34, wy - 3 - o, wx + 13, wy], '#4a3f58', 2.4); P.poly([wx + 12, wy - 1, wx + 30, wy + 2 + o, wx + 12, wy + 5], '#4a3f58', 2.4); if (o) P.poly([wx + 15, wy - 2, wx + 27, wy, wx + 15, wy + 3], '#ff5a6e', 0);
-    P.eye(wx + 6, wy - 6, 6, mood(e)); const f = ch ? sin(t * 34) * .8 : e.tell > 0 ? 1.1 : .1; P.shape('#8a694f', g => { g.moveTo(-24, -40); g.quadraticCurveTo(-24, -46 - f * 32, -40, -40 - f * 46); g.quadraticCurveTo(-6, -58 - f * 18, 7, -34); g.quadraticCurveTo(-8, -22, -24, -40); });
+    P.eye(wx + 6, wy - 6, 6, { ...mood(e), lt: 1 }); const f = ch ? sin(t * 34) * .8 : e.tell > 0 ? 1.1 : .1; P.shape('#8a694f', g => { g.moveTo(-24, -40); g.quadraticCurveTo(-24, -46 - f * 32, -40, -40 - f * 46); g.quadraticCurveTo(-6, -58 - f * 18, 7, -34); g.quadraticCurveTo(-8, -22, -24, -40); });
   },
   micro(e, t) {
     const b = sin(t * 3 + e.id) * 3; P.g.save(); P.g.translate(0, b); for (const s of [-15, 13]) P.poly([s - 5, -8, s + 7, -8, s + 1, 4 + sin(t * 40) * 5], '#6fe3ff', 0); P.box(-34, -52, 68, 45, 8, '#eadfe4'); P.box(-34, -16, 68, 9, 4, '#b7a6bd', 0); P.box(-28, -46, 41, 31, 5, '#241a45', 2.4);
@@ -190,8 +203,8 @@ const BOSSRIG = {
   }
 };
 
-/* ---------- Sol, at last ---------- */
-function drawSol(t, joy) {
+/* ---------- Frankie, at last ---------- */
+function drawFrankie(t, joy) {
   const b = joy ? -abs(sin(t * 9)) * 9 : 0, up = joy ? 1 : 0; for (const s of [-1, 1]) { P.limb(s * 7, -30 + b, s * 8, -16, s * (9 + up * 3), -6, 10, '#2f9a8c'); P.box(s * 9 - 9, -9, 20, 9, 4, '#fff6e6'); }
   P.ell(-15, -99 + b, 13, 13, '#5b2a1c'); P.shape('#3bc0ae', g => { g.moveTo(-13, -61 + b); g.quadraticCurveTo(-19, -40, -18, -21); g.quadraticCurveTo(0, -15, 18, -21); g.quadraticCurveTo(19, -44, 13, -61 + b); g.closePath(); }); P.box(5, -50 + b, 10, 13, 2, '#fff6e6', 2); P.ell(10, -46 + b, 2.6, 2.6, '#ff4438', 0, 0);
   P.ell(0, -79 + b, 23, 21, '#f6bd8e'); P.shape('#5b2a1c', g => { g.moveTo(-24, -74 + b); g.quadraticCurveTo(-28, -104 + b, 0, -104 + b); g.quadraticCurveTo(26, -104 + b, 24, -84 + b); g.quadraticCurveTo(8, -84 + b, 0, -94 + b); g.quadraticCurveTo(-8, -84 + b, -16, -80 + b); g.closePath(); });

@@ -31,7 +31,6 @@ function folks(g, w, r, n, col, hi) { for (let i = 0; i < n; i++) { const x = r(
 const STAGES = [
   { id: 'grand', name: 'Grand Central', sub: 'Track 29, nine feet from the pizza counter', c: '#ffb52e', c2: '#1a6a66', sky: '#0b3440', rim: '#ffe0a0', shade: 'rgba(60,20,60,.42)', key: 'rgba(255,214,140,.2)', boss: 'ratking', song: 'grand', prop: 'bag', cast: ['rat', 'pigeon', 'turnstile'],
     post: { refl: .5, rip: 70, gain: [1.04, 1, .96], lift: [.015, 0, .03], bloom: .7 },
-    chat: [['sol', 'Happy birthday to me. Shift ends at sunrise. Where is my pizza?'], ['me', 'Hot, boxed, on the 9:14. What could go wrong?'], ['sol', 'You said that about the canoe.']],
     build() {
       const r = rng(4); return [
         layer(1500, .12, (g, w) => {
@@ -56,7 +55,6 @@ const STAGES = [
   },
   { id: 'harlem', name: 'Harlem–125th Street', sub: 'On the train. On ON the train.', c: '#ff4f9a', c2: '#3b1c6b', sky: '#1c1048', rim: '#ff7ac0', shade: 'rgba(30,10,90,.45)', key: 'rgba(255,120,200,.16)', boss: 'coofather', song: 'harlem', prop: 'crate', cast: ['pigeon', 'raccoon', 'rat'], move: 640,
     post: { refl: .16, rip: 200, gain: [1.03, .98, 1.08], lift: [.02, 0, .05], bloom: .95 },
-    chat: [['sol', 'Are you on the train?'], ['me', 'On the train, yes.'], ['me', 'On ON the train.'], ['sol', 'Get down from there.']],
     build() {
       const r = rng(9); return [
         layer(1600, .03, (g, w) => { const s = g.createLinearGradient(0, -LH, 0, 0); s.addColorStop(0, '#1c1048'); s.addColorStop(.5, '#5b2084'); s.addColorStop(.8, '#d63f8f'); s.addColorStop(1, '#ff9a6a'); g.fillStyle = s; g.fillRect(0, -LH, w, LH); starfield(g, w, r, 190, 280, 770); halo(g, 1080, -390, 210, '#ffd9b0', .55); circ(g, '#ffe9c4', 1080, -390, 66); circ(g, '#f7cfa4', 1096, -376, 12); circ(g, '#f7cfa4', 1060, -406, 8); circ(g, '#f7cfa4', 1070, -362, 6); for (let i = 0; i < 7; i++) { const y = -190 - i * 34; rect(g, `rgba(255,150,180,${.2 - i * .02})`, r() * w * .7, y, 240 + r() * 300, 5 + r() * 7); } }),
@@ -71,7 +69,6 @@ const STAGES = [
   },
   { id: 'bronx', name: 'The Bronx Ballpark', sub: 'Bottom of the ninth. Possum on the mound.', c: '#58c46a', c2: '#143c5c', sky: '#0a1c44', rim: '#e9fff0', shade: 'rgba(8,30,70,.42)', key: 'rgba(255,255,230,.2)', boss: 'closer', song: 'bronx', prop: 'ball', cast: ['possum', 'raccoon', 'goose'],
     post: { refl: 0, gain: [1, 1.03, 1], lift: [0, .012, .035], bloom: .85 },
-    chat: [['sol', 'Why do I hear an organ?'], ['me', 'Shortcut through a ballpark.'], ['me', 'The possum has opinions about it.']],
     build() {
       const r = rng(21); return [
         layer(1500, .05, (g, w) => { const s = g.createLinearGradient(0, -LH, 0, 0); s.addColorStop(0, '#0a1c44'); s.addColorStop(.7, '#1f5a8a'); s.addColorStop(1, '#4f9aa8'); g.fillStyle = s; g.fillRect(0, -LH, w, LH); starfield(g, w, r, 90, 420, 770); city(g, w, r, 17, 220, 330, '#17406e', '#123258', ['#ffe39a', '#9ad8ff'], { den: .25 }); }),
@@ -87,7 +84,6 @@ const STAGES = [
   },
   { id: 'river', name: 'Spuyten Duyvil', sub: 'There is no road between these stops. Correct.', c: '#2fd0c0', c2: '#17356b', sky: '#0b1a4a', rim: '#a8fff0', shade: 'rgba(10,20,90,.42)', key: 'rgba(170,255,240,.16)', boss: 'sturge', song: 'river', prop: 'crate', cast: ['pigeon', 'goose'], surf: true,
     post: { refl: .55, rip: 95, gain: [.98, 1.02, 1.08], lift: [0, .012, .05], bloom: .85 },
-    chat: [['sol', 'There is no road between those two stops.'], ['me', 'Correct.'], ['sol', 'What are you standing on'], ['me', 'The lid.']],
     build() {
       const r = rng(33); return [
         layer(1700, .03, (g, w) => { const s = g.createLinearGradient(0, -LH, 0, 0); s.addColorStop(0, '#0b1a4a'); s.addColorStop(.55, '#1f4f9a'); s.addColorStop(.85, '#4fb0c0'); s.addColorStop(1, '#c4f0d0'); g.fillStyle = s; g.fillRect(0, -LH, w, LH); starfield(g, w, r, 210, 240, 770); halo(g, 700, -330, 330, '#eafff0', .5); circ(g, '#fbffe8', 700, -330, 96); for (const c of [[-34, -20, 20], [26, 24, 26], [30, -40, 12], [-20, 42, 13], [-52, 26, 8]]) circ(g, '#dcf2dc', 700 + c[0], -330 + c[1], c[2]); for (let i = 0; i < 9; i++) { const x = r() * w, y = -170 - r() * 330; wrap(g, w, x, 160, q => { q.globalAlpha = .3; for (let k = 0; k < 4; k++) rect(q, '#d6fff2', k * 22 - k * k * 3, y - k * 7, 130 - k * 30, 6); q.globalAlpha = 1; }); } }),
@@ -102,7 +98,6 @@ const STAGES = [
   },
   { id: 'hollow', name: 'Sleepy Hollow', sub: 'Do not talk to the man with no head', c: '#ff8a2a', c2: '#2c1a52', sky: '#170d38', rim: '#ffb060', shade: 'rgba(20,6,60,.5)', key: 'rgba(255,170,90,.16)', boss: 'headless', song: 'hollow', prop: 'gourd', cast: ['ghost', 'pumpkin', 'possum'], dark: .62,
     post: { refl: 0, gain: [1.07, .99, 1.02], lift: [.02, 0, .045], bloom: 1.05 },
-    chat: [['sol', 'Do NOT talk to the man with no head.'], ['me', 'He asked if I’ve seen it.'], ['sol', 'Have you'], ['me', 'It’s complicated.']],
     build() {
       const r = rng(66); return [
         layer(1500, .04, (g, w) => { const s = g.createLinearGradient(0, -LH, 0, 0); s.addColorStop(0, '#170d38'); s.addColorStop(.5, '#4a2170'); s.addColorStop(.82, '#c24a4a'); s.addColorStop(1, '#ff9a3c'); g.fillStyle = s; g.fillRect(0, -LH, w, LH); starfield(g, w, r, 100, 400, 770); halo(g, 760, -300, 360, '#ffc06a', .65); circ(g, '#ffd98a', 760, -300, 136); for (const c of [[-50, -30, 30], [40, 34, 36], [46, -56, 18], [-30, 62, 18]]) circ(g, '#f9c46c', 760 + c[0], -300 + c[1], c[2]); for (let i = 0; i < 12; i++) { const x = 560 + r() * 420, y = -240 - r() * 200, z = 6 + r() * 9; g.fillStyle = '#2a1250'; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x - z, y - z, x - z * 2.2, y - z * .1); g.quadraticCurveTo(x - z, y - z * .2, x, y + z * .6); g.quadraticCurveTo(x + z, y - z * .2, x + z * 2.2, y - z * .1); g.quadraticCurveTo(x + z, y - z, x, y); g.fill(); } }),
@@ -114,7 +109,6 @@ const STAGES = [
   },
   { id: 'bear', name: 'Bear Mountain', sub: 'Elevation: rude. Temperature: ruder.', c: '#8fd8ff', c2: '#234a86', sky: '#10265e', rim: '#e4fbff', shade: 'rgba(20,40,120,.38)', key: 'rgba(220,245,255,.2)', boss: 'ursa', song: 'bear', prop: 'snow', cast: ['goose', 'raccoon', 'turnstile', 'pigeon'], ice: true,
     post: { refl: .14, rip: 160, gain: [.93, .97, 1.03], lift: [.01, .015, .04], bloom: .32 },
-    chat: [['sol', 'Is the pizza still hot?'], ['me', 'The pizza is the only thing that’s still hot.'], ['sol', 'Hug the pizza.']],
     build() {
       const r = rng(17); return [
         layer(1600, .03, (g, w) => { const s = g.createLinearGradient(0, -LH, 0, 0); s.addColorStop(0, '#10265e'); s.addColorStop(.6, '#2f6fae'); s.addColorStop(1, '#bfe9f4'); g.fillStyle = s; g.fillRect(0, -LH, w, LH); starfield(g, w, r, 200, 300, 770); for (let b = 0; b < 3; b++) for (let x = 0; x < w; x += 5) { const a = x / w * TAU, y = -430 - b * 78 + sin(a * 2 + b) * 40 + sin(a * 5 + b * 2) * 14, h = 100 + sin(a * 7 + b) * 46, q = g.createLinearGradient(0, y - h, 0, y); q.addColorStop(0, 'rgba(120,255,200,0)'); q.addColorStop(1, ['rgba(120,255,190,.5)', 'rgba(110,220,255,.36)', 'rgba(210,150,255,.3)'][b]); g.fillStyle = q; g.fillRect(x, y - h, 5.4, h); } }),
@@ -127,11 +121,10 @@ const STAGES = [
   },
   { id: 'pough', name: 'Poughkeepsie', sub: 'The walkway. The dawn. The microwave.', c: '#ff7a5a', c2: '#5a2a6e', sky: '#241a58', rim: '#ffd0a0', shade: 'rgba(50,10,80,.42)', key: 'rgba(255,200,160,.2)', boss: 'chefmike', song: 'pough', prop: 'crate', cast: ['micro', 'turnstile', 'goose', 'ghost', 'raccoon'], dawn: true,
     post: { refl: .22, rip: 180, gain: [1.05, .99, 1.01], lift: [.02, .005, .035], bloom: .9 },
-    chat: [['sol', 'There’s a two-storey microwave on the walkway.'], ['sol', 'It says it will “finish the job.”'], ['me', 'Tell it I’m five minutes out.'], ['me', 'And tell it no.']],
     build() {
       const r = rng(88); return [
         layer(1600, .02, (g, w) => { const s = g.createLinearGradient(0, -LH, 0, 0); s.addColorStop(0, '#241a58'); s.addColorStop(.35, '#7a2f86'); s.addColorStop(.62, '#f0597a'); s.addColorStop(.85, '#ffb05a'); s.addColorStop(1, '#fff0b0'); g.fillStyle = s; g.fillRect(0, -LH, w, LH); starfield(g, w, r, 90, 520, 770); for (let i = 0; i < 24; i++) { const a = i / 24 * PI; g.fillStyle = 'rgba(255,236,170,.1)'; g.beginPath(); g.moveTo(820, -70); g.arc(820, -70, 760, PI + a, PI + a + PI / 48); g.fill(); } halo(g, 820, -70, 430, '#fff2b0', .75); circ(g, '#fff8d4', 820, -70, 116); for (let i = 0; i < 12; i++) { const x = r() * w, y = -230 - r() * 320; wrap(g, w, x, 240, q => { q.fillStyle = i % 2 ? '#ff8f8a' : '#c24a8a'; q.globalAlpha = .55; for (let k = 0; k < 4; k++) q.fillRect(k * 26 - k * k * 3, y - k * 8, 170 - k * 40, 7); q.globalAlpha = 1; }); } }),
-        layer(1700, .08, (g, w) => { ridge(g, w, r, 90, 90, '#b0487e', '#d8627c', { n: 6 }); ridge(g, w, r, 50, 60, '#7a3078', '#a0407a', { n: 7 }); const bl = [[230, -400, 1.1, '#ff5548', '#fff0d0'], [640, -480, .8, '#2fb8b0', '#ffd23f'], [1010, -370, 1.3, '#ffc63a', '#e5383b'], [1430, -500, .7, '#7a4fd0', '#ffe3b0']]; for (const [x, y, z, a, b] of bl) wrap(g, w, x, 90, q => { q.translate(0, y); q.scale(z, z); for (let i = 0; i < 5; i++) { q.fillStyle = i % 2 ? b : a; q.beginPath(); q.ellipse(0, 0, 44 - i * 10, 50, 0, 0, TAU); q.fill(); } poly(q, a, [-24, 40, 24, 40, 8, 66, -8, 66]); q.strokeStyle = '#4a1c50'; q.lineWidth = 1.5; for (const s of [-8, 8]) { q.beginPath(); q.moveTo(s, 64); q.lineTo(s * .9, 82); q.stroke(); } rect(q, '#6b3040', -9, 80, 18, 13); if (z > 1.2) { sign(q, 'SOL!', 0, 2, 22, '#fff', null); } }); }),
+        layer(1700, .08, (g, w) => { ridge(g, w, r, 90, 90, '#b0487e', '#d8627c', { n: 6 }); ridge(g, w, r, 50, 60, '#7a3078', '#a0407a', { n: 7 }); const bl = [[230, -400, 1.1, '#ff5548', '#fff0d0'], [640, -480, .8, '#2fb8b0', '#ffd23f'], [1010, -370, 1.3, '#ffc63a', '#e5383b'], [1430, -500, .7, '#7a4fd0', '#ffe3b0']]; for (const [x, y, z, a, b] of bl) wrap(g, w, x, 90, q => { q.translate(0, y); q.scale(z, z); for (let i = 0; i < 5; i++) { q.fillStyle = i % 2 ? b : a; q.beginPath(); q.ellipse(0, 0, 44 - i * 10, 50, 0, 0, TAU); q.fill(); } poly(q, a, [-24, 40, 24, 40, 8, 66, -8, 66]); q.strokeStyle = '#4a1c50'; q.lineWidth = 1.5; for (const s of [-8, 8]) { q.beginPath(); q.moveTo(s, 64); q.lineTo(s * .9, 82); q.stroke(); } rect(q, '#6b3040', -9, 80, 18, 13); if (z > 1.2) { sign(q, '30!', 0, 2, 24, '#fff', null); } }); }),
         layer(1800, .2, (g, w) => { for (let i = 0; i < 24; i++) { const h = 26 + r() * 46, bw = 30 + r() * 34; wrap(g, w, i * w / 24, 80, q => { rect(q, '#4f1f62', 0, -h, bw, h); poly(q, '#6a2a6c', [-4, -h, bw / 2, -h - 18, bw + 4, -h]); if (r() < .7) rect(q, '#ffd27a', 9, -h + 12, 7, 10); if (r() < .5) rect(q, '#ffd27a', bw - 14, -h + 12, 7, 10); }); } }),
         layer(1200, .6, (g, w) => { g.strokeStyle = '#3a1450'; g.lineCap = 'butt'; for (let i = 0; i < 4; i++) { const x = i * 300; g.lineWidth = 15; g.beginPath(); g.moveTo(x, -250); g.lineTo(x + 150, 20); g.lineTo(x + 300, -250); g.stroke(); g.lineWidth = 9; g.beginPath(); g.moveTo(x + 150, 20); g.lineTo(x + 150, -250); g.stroke(); wrap(g, w, x, 30, q => rect(q, '#3a1450', -9, -250, 18, 270)); } rect(g, '#3a1450', 0, -264, w, 22); rect(g, '#74305e', 0, -266, w, 5); for (let i = 0; i < 40; i++) circ(g, '#74305e', i * 30 + 15, -252, 3); wrap(g, w, 600, 130, q => sign(q, 'YOU ARE NOW OVER IT', 0, -224, 15, '#ffe9c0', '#7a2f5e')); }, { y: 0 })
       ];
@@ -146,8 +139,9 @@ function deadTree(g, h, col, seed) { const r = rng(seed); g.strokeStyle = col; g
 /* ---------- painting the scene each frame ---------- */
 const Scene = {
   st: null, layers: [], floor: null, motes: [], scroll: 0,
-  load(st) { if (this.st === st) return; this.layers.forEach(l => { l.c.width = l.c.height = 1; }); this.st = st; BS = [.8, 1, 1.2][SET.gfx]; const all = st.build(); this.layers = all.filter(l => l.p <= 1); this.fg = all.filter(l => l.p > 1); this.floor = st.floor ? layer(800, 1, st.floor, { h: 262, top: 1, grain: 1 }) : null;
-    if (st.floor) { const c = mkCanvas(800 * BS, 276 * BS), g = c.getContext('2d'); g.scale(BS, BS); g.translate(0, 14); st.floor(g); this.floor = { c, w: 800, h: 276 }; }
+  load(st) { if (this.st === st) return; const old = [...this.layers, ...(this.fg || []), ...(this.floor ? [this.floor] : [])]; old.forEach(l => { if (GLX) GLX.sh.drop(l.c); l.c.width = l.c.height = 1; }); this.st = st; BS = (GLX ? [.85, 1.1, 1.35] : [.8, 1, 1.2])[SET.gfx]; const all = st.build(); this.layers = all.filter(l => l.p <= 1); this.fg = all.filter(l => l.p > 1); this.floor = st.floor ? layer(800, 1, st.floor, { h: 262, top: 1, grain: 1 }) : null;
+    if (st.floor) { const c = mkCanvas(800 * BS, 276 * BS), g = c.getContext('2d'); g.scale(BS, BS); g.translate(0, 14); st.floor(g); this.floor = { c, w: 800, h: 276, pw: c.width, ph: c.height }; }
+    if (GLX) { for (const l of [...this.layers, ...this.fg, ...(this.floor ? [this.floor] : [])]) GLX.sh.adopt(l.c); GLX.sh.key.set(GLX.sh.col(st.key)); GLX.sh.shade.set(GLX.sh.col(st.shade)); }
     LIT = { rim: st.rim, rx: 1, shade: st.shade, key: st.key }; this.scroll = 0; this.motes = []; for (let i = 0; i < 46; i++) this.motes.push({ x: rnd(1400), y: rnd(800), z: rnd(.4, 1.6), s: rnd(TAU) }); },
   tile(l, dt, gx = 0) {
     const z = 1 + (cam.zoom - 1) * min(1, .25 + l.p), off = (cam.x * l.p + this.scroll * l.drift / 100) , w = l.w * z, h = l.h * z; let x = VW / 2 - ((off * z) % w); while (x > -34) x -= w; const y = GY - cam.y * z * (l.p * .75 + .12) + l.y * z - h;
@@ -170,8 +164,8 @@ const Scene = {
     if (this.st.surf) { this.water(W, x0, x1, t); return; }
     const f = this.floor; if (!f) return; const cars = W && W.gaps;
     G.fillStyle = INK; G.fillRect(x0, 240, x1 - x0, 500); 
-    if (T3.e && !/harlem|pough/.test(this.st.id)) { /* the floor rolls out towards you: each strip sits nearer than the one behind it */
-      const r = f.c.height / f.h, N = 14; for (let i = -1; i < N; i++) { const a = i < 0 ? 0 : 22 + i * 18, h = min(i < 0 ? 23 : 19, f.h - a); dz(PLAY + max(0, i + 1) / N * 1.7); for (let x = floor(x0 / f.w) * f.w; x < x1; x += f.w) G.drawImage(f.c, 0, a * r, f.c.width, h * r, x, a - 14, f.w + .6, h); } dz(PLAY);
+    if (T3.on && !/harlem|pough/.test(this.st.id)) { /* the floor rolls out towards you: each strip sits nearer than the one behind it */
+      const r = f.ph / f.h, N = 14; for (let i = -1; i < N; i++) { const a = i < 0 ? 0 : 22 + i * 18, h = min(i < 0 ? 23 : 19, f.h - a); dz(PLAY + max(0, i + 1) / N * 1.7); for (let x = floor(x0 / f.w) * f.w; x < x1; x += f.w) G.drawImage(f.c, 0, a * r, f.pw, h * r, x, a - 14, f.w + .6, h); } dz(PLAY);
     } else for (let x = floor(x0 / f.w) * f.w; x < x1; x += f.w) G.drawImage(f.c, x, -14, f.w + .6, f.h);
     if (cars) for (const q of W.gaps) { if (q[1] < x0 || q[0] > x1) continue; G.fillStyle = '#1a0b36'; G.fillRect(q[0], -15, q[1] - q[0], 270); G.fillStyle = '#5b2084'; for (let i = 0; i < 6; i++) G.fillRect(q[0] + ((i * 71 - t * 900) % (q[1] - q[0]) + q[1] - q[0]) % (q[1] - q[0]), 30 + i * 34, 34, 5); G.fillStyle = INK; G.fillRect(q[0] - 5, -5, 7, 170); G.fillRect(q[1] - 2, -5, 7, 170); G.fillStyle = '#ffc63a'; for (const [a, b] of [[q[0] - 26, 20], [q[1] + 6, 20]]) for (let i = 0; i < 2; i++) G.fillRect(a + i * 12, 0, 6, 5); }
   },
@@ -182,13 +176,13 @@ const Scene = {
   },
   front(dt, t, W) {
     const st = this.st; for (const l of this.fg || []) this.tile(l, dt); G.setTransform(S, 0, 0, S, 0, 0);
-    if (st.dark && W) this.night(W, st.dark);
+    const dk = st.dark || W && W.mod === 'night' && .7; if (dk && W) this.night(W, dk);
     G.setTransform(S, 0, 0, S, 0, 0); const id = st.id; if (id === 'harlem' || id === 'river') { G.strokeStyle = id === 'river' ? '#c4fff2' : '#ffc4e4'; for (let i = 0; i < 9; i++) { const m = this.motes[i], sp = id === 'river' ? 900 : 1900; m.x -= sp * m.z * dt * (W && W.halt !== undefined ? W.halt : 1); if (m.x < -300) { m.x = VW + rnd(500); m.y = rnd(GY); } G.setTransform(S, 0, 0, S, S * ex(m.z * 1.3), 0); G.globalAlpha = .13 * m.z; G.lineWidth = m.z * 1.6; G.beginPath(); G.moveTo(m.x, m.y); G.lineTo(m.x + 190 * m.z, m.y); G.stroke(); } G.globalAlpha = 1; return; }
-    const snow = id === 'bear', leaf = id === 'hollow'; for (const m of this.motes) { if (!snow && m.z < .8) continue; const vx = snow ? -90 : leaf ? -60 : 12, vy = snow ? 110 : leaf ? 60 : -14; m.x += (vx + sin(t * 1.4 + m.s) * 40) * m.z * dt; m.y += vy * m.z * dt; const x = (((m.x - cam.x * m.z * .8) % (VW + 60)) + VW + 60) % (VW + 60) - 30, y = ((m.y % (GY + 60)) + GY + 60) % (GY + 60) - 20; if (T3.e) G.setTransform(S, 0, 0, S, S * ex(-.7 + m.z * 1.9), 0);
-      if (snow) { G.globalAlpha = .85; circ(G, '#fff', x, y, 1.5 + m.z * (T3.e && m.z > 1.2 ? 3.2 : 1.8)); } else if (leaf) { G.save(); G.translate(x, y); G.rotate(t * 2 + m.s); G.globalAlpha = .9; poly(G, m.s > 3 ? '#ff9a3c' : '#e8532f', [-5, 0, 0, -3.5, 6, 0, 0, 3.5]); G.restore(); } else { G.globalAlpha = .35 + sin(t * 2 + m.s) * .3; circ(G, st.id === 'bronx' ? '#ffffff' : '#ffe9a8', x, y, (T3.e ? 2 : 1.3) * m.z); } } G.globalAlpha = 1;
+    const snow = id === 'bear', leaf = id === 'hollow'; for (const m of this.motes) { if (!snow && m.z < .8) continue; const vx = snow ? -90 : leaf ? -60 : 12, vy = snow ? 110 : leaf ? 60 : -14; m.x += (vx + sin(t * 1.4 + m.s) * 40) * m.z * dt; m.y += vy * m.z * dt; const x = (((m.x - cam.x * m.z * .8) % (VW + 60)) + VW + 60) % (VW + 60) - 30, y = ((m.y % (GY + 60)) + GY + 60) % (GY + 60) - 20; if (T3.on) G.setTransform(S, 0, 0, S, S * ex(-.7 + m.z * 1.9), 0);
+      if (snow) { G.globalAlpha = .85; circ(G, '#fff', x, y, 1.5 + m.z * (T3.on && m.z > 1.2 ? 3.2 : 1.8)); } else if (leaf) { G.save(); G.translate(x, y); G.rotate(t * 2 + m.s); G.globalAlpha = .9; poly(G, m.s > 3 ? '#ff9a3c' : '#e8532f', [-5, 0, 0, -3.5, 6, 0, 0, 3.5]); G.restore(); } else { G.globalAlpha = .35 + sin(t * 2 + m.s) * .3; circ(G, st.id === 'bronx' ? '#ffffff' : '#ffe9a8', x, y, (T3.on ? 2 : 1.3) * m.z); } } G.globalAlpha = 1;
   },
   night(W, a) {
-    const k = .25, w = ceil(VW * k), h = ceil(VH * k); if (!this.nc) { this.nc = mkCanvas(2, 2); this.ng = this.nc.getContext('2d'); } if (this.nc.width !== w || this.nc.height !== h) { this.nc.width = w; this.nc.height = h; }
+    const k = .25, w = ceil(VW * k), h = ceil(VH * k); if (!this.nc) { this.nc = mkCanvas(2, 2); this.nc.live = true; this.ng = this.nc.getContext('2d'); } if (this.nc.width !== w || this.nc.height !== h) { this.nc.width = w; this.nc.height = h; }
     const g = this.ng; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.fillStyle = `rgba(13,4,38,${a})`; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'destination-out';
     const L = (x, y, r, b = 1) => { const p = toScreen(x, y), R = r * cam.zoom * k, q = g.createRadialGradient(p[0] * k, p[1] * k, 0, p[0] * k, p[1] * k, R); q.addColorStop(0, `rgba(0,0,0,${b})`); q.addColorStop(.5, `rgba(0,0,0,${b * .6})`); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(p[0] * k - R, p[1] * k - R, R * 2, R * 2); };
     L(W.hero.x, W.hero.y - 50, 270 + W.hero.tier * 45); for (const e of W.foes) if (inView(e.x, 200)) L(e.x, e.y - 40 * e.sc, e.boss ? 300 : 105, .85); for (const s of W.shots) L(s.x, s.y, 120, .9); for (const l of W.lamps || []) if (inView(l, 260)) L(l, -150, 260, .95);

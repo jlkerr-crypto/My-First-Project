@@ -2,15 +2,17 @@
 /* gfx.js: the scene canvas, the WebGL finishing pass, the ink pen, glows and particles */
 const FONT = '"Bungee","Arial Black",sans-serif', FONT2 = '"Barlow Condensed","Arial Narrow",sans-serif', INK = '#170d2b';
 const mkCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = max(1, ceil(w)); c.height = max(1, ceil(h)); return c; };
-const cv = mkCanvas(2, 2), G = cv.getContext('2d', { alpha: false });
-const hud = $('hud'), H = hud.getContext('2d');
+const cv = GLX ? { width: 2, height: 2 } : mkCanvas(2, 2), G = GLX ? GLX.scene : cv.getContext('2d', { alpha: false });
+const hud = $('hud'), H = GLX ? GLX.hud : hud.getContext('2d'); if (GLX) hud.hidden = true;
 let VW = 960, VH = 540, GY = 430, S = 1, HS = 1, portrait = false; // logical size, ground line, px per unit
 /* ---------- stereo 3D ----------
    Every draw has a "pop": how far it sits in front of (+) or behind (-) the glass, as a percentage of view width per eye.
    Far is kept inside the distance between human eyes, so nobody's eyes are asked to point outwards. */
-const T3 = { e: 0, second: false, get act() { return SET.s3 === 'sbs' && !portrait ? 1 : SET.s3 === 'ana' ? 2 : 0; }, full: false };
+const T3 = { e: 0, second: false, get act() { return SET.s3 === 'sbs' && !portrait ? 1 : SET.s3 === 'ana' ? 2 : 0; }, full: false, get on() { return GLX ? this.act > 0 : this.e !== 0; } };
 const PLAY = .55; let Zc = PLAY;
-const ex = p => (T3.e ? -T3.e * (p < 0 ? p * min(SET.depth, 1.15) : min(p * SET.depth, 3.4)) * VW * .01 : 0);
+const popOf = p => (p < 0 ? p * min(SET.depth, 1.15) : min(p * SET.depth, 3.4)) * VW * .01;
+/* on the graphics chip depth is stored in each vertex; on the old path it is a sideways nudge per eye */
+const ex = p => { if (GLX) { G.pop = T3.act ? popOf(p) * S : 0; return 0; } return T3.e ? -T3.e * popOf(p) : 0; };
 const layerPop = p => (p > 1 ? 2.1 : -.8 + (PLAY + .8) * p);
 const dz = p => { Zc = p; worldXf(); };
 const cam = { x: 0, y: 0, zoom: 1, tz: 1, trauma: 0, kx: 0, ky: 0, rot: 0 };
@@ -23,8 +25,10 @@ function resize() {
   GY = VH * (portrait ? .82 : .79);
   const dpr = min(devicePixelRatio || 1, 2.5), cap = (SET.s3 === 'off' ? [480, 640, 800] : [430, 540, 660])[SET.gfx], pxH = min(ch * dpr, portrait ? cap * 1.25 : cap) * Q.scale;
   S = pxH / VH; cv.width = Math.round(VW * S); cv.height = Math.round(VH * S);
-  const gl = $('gl'); T3.vw = T3.act === 1 ? Math.round(cv.width * (T3.full ? 1 : .68)) : cv.width; gl.width = T3.act === 1 ? T3.vw * 2 : cv.width; gl.height = cv.height;
-  HS = min(ch * dpr, 1100) / VH; hud.width = Math.round(VW * HS * (T3.full ? 2 : 1)); hud.height = Math.round(VH * HS);
+  const gl = $('gl');
+  if (GLX) { const oh = Math.round(min(ch * dpr, portrait ? 1250 : 1000)), ow = Math.round(oh * VW / VH); T3.vw = T3.act === 1 ? Math.round(ow * (T3.full ? 1 : .62)) : ow; gl.width = T3.act === 1 ? T3.vw * 2 : ow; gl.height = oh; HS = oh / VH; }
+  else { T3.vw = T3.act === 1 ? Math.round(cv.width * (T3.full ? 1 : .68)) : cv.width; gl.width = T3.act === 1 ? T3.vw * 2 : cv.width; gl.height = cv.height;
+  HS = min(ch * dpr, 1100) / VH; hud.width = Math.round(VW * HS * (T3.full ? 2 : 1)); hud.height = Math.round(VH * HS); }
   Post.size(); UI.stereo();
 }
 
@@ -32,7 +36,7 @@ function resize() {
 const Post = {
   gl: null, shocks: [], flash: 0, inv: 0, ab: 0, red: 0, heat: 0,
   init() {
-    const el = $('gl'), gl = el.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
+    const el = $('gl'), gl = GLX ? GLX.gl : el.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
     if (!gl) { this.g2 = el.getContext('2d'); return; }
     this.gl = gl; el.addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); });
     const vs = 'attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
@@ -59,10 +63,11 @@ const Post = {
       gl_FragColor=vec4(col,1.);}`);
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     const tex = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, x] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, x); return t; };
+    if (GLX) { this.ms = gl.createFramebuffer(); this.rb = gl.createRenderbuffer(); this.sf = gl.createFramebuffer(); this.nms = min(4, gl.getParameter(gl.MAX_SAMPLES)); }
     this.scene = tex(); this.a = { t: tex(), f: gl.createFramebuffer() }; this.b = { t: tex(), f: gl.createFramebuffer() };
   },
   size() {
-    const gl = this.gl; if (!gl) return; this.bw = max(8, cv.width >> 2); this.bh = max(8, cv.height >> 2);
+    const gl = this.gl; if (!gl) return; if (GLX) { gl.bindTexture(gl.TEXTURE_2D, this.scene); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, cv.width, cv.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, this.sf); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.scene, 0); gl.bindRenderbuffer(gl.RENDERBUFFER, this.rb); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, SET.gfx > 0 ? this.nms : 0, gl.RGBA8, cv.width, cv.height); gl.bindFramebuffer(gl.FRAMEBUFFER, this.ms); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, this.rb); } this.bw = max(8, cv.width >> 2); this.bh = max(8, cv.height >> 2);
     for (const o of [this.a, this.b]) { gl.bindTexture(gl.TEXTURE_2D, o.t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, this.bw, this.bh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, o.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, o.t, 0); }
   },
   shock(x, y, w = 1) { const p = toScreen(x, y); if (this.shocks.length > 3) this.shocks.shift(); this.shocks.push({ x: p[0] / VW, y: p[1] / VH, r: .01, w: w * (SET.shake / 10) }); },
@@ -70,7 +75,8 @@ const Post = {
   draw(t, L) {
     const gl = this.gl; if (!gl) { this.g2.drawImage(cv, 0, 0); return; }
     const use = p => gl.useProgram(p.pr), go = (f, w, h) => { gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(0, 0, w, h); gl.drawArrays(gl.TRIANGLES, 0, 3); };
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.scene); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, cv);
+    if (GLX) { gl.bindFramebuffer(gl.FRAMEBUFFER, this.ms); gl.viewport(0, 0, cv.width, cv.height); const c = GLX.sh.col(L.sky); gl.clearColor(c[0], c[1], c[2], 1); gl.clear(gl.COLOR_BUFFER_BIT); G.replay(T3.e, false); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.sf); gl.blitFramebuffer(0, 0, cv.width, cv.height, 0, 0, cv.width, cv.height, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.scene); }
+    else { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.scene); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, cv); }
     const w = this.bw, h = this.bh, bl = SET.gfx > 0;
     if (bl) {
       // the framebuffer is upside down against v, so each pass flips; an even number of passes keeps it upright
@@ -82,10 +88,10 @@ const Post = {
     const u = this.pMain.u; use(this.pMain); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.b.t); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.scene);
     gl.uniform1i(u.T, 0); gl.uniform1i(u.B, 1); const k = new Float32Array(16); this.shocks.forEach((s, i) => k.set([s.x, s.y, s.r, max(0, s.w)], i * 4)); gl.uniform4fv(u.K, k);
     const fl = SET.flash ? 1 : .25; gl.uniform3fv(u.lift, L.lift || [0, 0, 0]); gl.uniform3fv(u.gain, L.gain || [1, 1, 1]);
-    const f = { eye: T3.act === 1 ? T3.e : 0, fw: .02 * SET.depth, asp: VW / VH, t: t % 1000, ug: L.ug, refl: L.refl || 0, rip: L.rip || 120, ab: this.ab * (T3.e ? .2 : 1), flash: clamp(this.flash) * fl, inv: this.inv > 0 && SET.flash ? 1 : 0, red: this.red, heat: this.heat, sat: L.sat || 1.08, bloom: bl ? L.bloom || .75 : 0 };
+    const f = { eye: T3.act === 1 ? T3.e : 0, fw: .02 * SET.depth, asp: VW / VH, t: t % 1000, ug: L.ug, refl: L.refl || 0, rip: L.rip || 120, ab: this.ab * (T3.e ? .2 : 1), flash: clamp(this.flash) * fl, inv: this.inv > 0 && SET.flash ? 1 : 0, red: max(this.red, L.low || 0), heat: this.heat, sat: L.sat || 1.08, bloom: bl ? L.bloom || .75 : 0 };
     for (const n in f) if (u[n]) gl.uniform1f(u[n], f[n]);
-    if (T3.e && T3.act === 1) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport((T3.e > 0) !== SET.swap ? T3.vw : 0, 0, T3.vw, cv.height); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-    else { if (T3.e) gl.colorMask(T3.e < 0, T3.e > 0, T3.e > 0, true); go(null, cv.width, cv.height); gl.colorMask(true, true, true, true); }
+    if (T3.e && T3.act === 1) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport((T3.e > 0) !== SET.swap ? T3.vw : 0, 0, T3.vw, $('gl').height); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    else { if (T3.e) gl.colorMask(T3.e < 0, T3.e > 0, T3.e > 0, true); go(null, $('gl').width, $('gl').height); gl.colorMask(true, true, true, true); }
   }
 };
 
@@ -98,8 +104,8 @@ const inView = (x, r = 120) => abs(x - cam.x) < VW / 2 / cam.zoom + r;
 const P = {
   g: null, w: 3.1, vs: 0, i: 0,
   /* relief: parts are inked back to front, so each one is nudged a hair closer than the last */
-  relief(v) { this.i = 0; this.vs = T3.e ? ex(v) * S : 0; }, 
-  up(g) { if (!this.vs) return null; const m = g.getTransform(), d = this.vs * (.7 - Math.exp(-this.i++ / 17)); m.e += d; g.setTransform(m); m.e -= d; return m; },
+  relief(v) { this.i = 0; if (GLX) { this.vs = T3.act ? popOf(v) * S : 0; this.base = G.pop; } else this.vs = T3.e ? ex(v) * S : 0; },
+  up(g) { if (!this.vs) return null; if (g.isGL) { g.pop = this.base + this.vs * (.7 - Math.exp(-this.i++ / 17)); return null; } const m = g.getTransform(), d = this.vs * (.7 - Math.exp(-this.i++ / 17)); m.e += d; g.setTransform(m); m.e -= d; return m; },
   shape(col, path, w = this.w) { const g = this.g, m = this.up(g); g.beginPath(); path(g); if (w) { g.lineWidth = w * 2; g.strokeStyle = INK; g.lineJoin = 'round'; g.lineCap = 'round'; g.stroke(); } g.fillStyle = col; g.fill(); if (m) g.setTransform(m); },
   ell(x, y, rx, ry, col, rot = 0, w = this.w) { this.shape(col, g => g.ellipse(x, y, abs(rx), abs(ry), rot, 0, TAU), w); },
   box(x, y, w, h, r, col, lw = this.w) { this.shape(col, g => g.roundRect(x, y, w, h, r), lw); },
@@ -109,7 +115,11 @@ const P = {
   text(s, x, y, sz, col, al = 'center', f = FONT) { const g = this.g, m = this.up(g); g.font = `${sz}px ${f}`; g.textAlign = al; g.textBaseline = 'middle'; g.fillStyle = col; if (this.flip) { g.save(); g.translate(x, y); g.scale(-1, 1); g.fillText(s, 0, 0); g.restore(); } else g.fillText(s, x, y); if (m) g.setTransform(m); },
   /* one eye style for everyone: white, big pupil, heavy brow that carries the mood */
   eye(x, y, r, o = {}) {
+    if (o.lt && (o.x || o.pain || o.glee || o.shut)) this.ell(x, y, r, r * 1.05, '#fffaf0', 0, 0);
     if (o.x) { this.line([x - r * .7, y - r * .7, x + r * .7, y + r * .7], 3.4); this.line([x + r * .7, y - r * .7, x - r * .7, y + r * .7], 3.4); return; }
+    if (o.pain) { const s = o.pain; this.line([x - r * .7 * s, y - r * .7, x + r * .55 * s, y, x - r * .7 * s, y + r * .7], 3.4); return; }
+    if (o.glee) { this.line([x - r, y + r * .3, x, y - r * .5, x + r, y + r * .3], 3.2); return; }
+    if (o.fear) { o = { ...o, p: .24, mad: o.mad === undefined ? undefined : -o.mad * .8, lx: (o.lx || 0) + sin(performance.now() * .05) * .25 }; r *= 1.12; }
     if (o.shut) { this.line([x - r, y, x, y + r * .45, x + r, y], 3); return; }
     this.ell(x, y, r * .86, r, '#fffaf0', 0, 2.3); const lx = (o.lx || 0) * r * .32, ly = (o.ly || 0) * r * .3;
     this.ell(x + lx, y + ly, r * (o.p || .46), r * (o.p || .46) * 1.15, o.col || INK, 0, 0); this.ell(x + lx + r * .16, y + ly - r * .2, r * .15, r * .15, '#fff', 0, 0);
@@ -120,10 +130,10 @@ const SA = mkCanvas(1100, 1100), SB = mkCanvas(1100, 1100); SA.g = SA.getContext
 let LIT = { rim: '#ffd27a', rx: 1, shade: 'rgba(40,14,80,.42)', key: 'rgba(255,220,160,.16)' };
 /* draws a character to a scratch sheet, then lights it: shadow from below, key from above, rim on the lit edge */
 function drawChar(x, y, o, fn) {
-  if (!o.force && !inView(x, 220)) return;
+  if (!o.force && !inView(x, 220)) return; if (GLX) { charGL(x, y, o, fn); return; }
   const k = S * cam.zoom * (o.sc || 1), R = min(545, ceil((o.r || 85) * k) + 8), n = R * 2, a = SA.g, py = o.py || 40;
   a.setTransform(1, 0, 0, 1, 0, 0); a.globalCompositeOperation = 'source-over'; a.globalAlpha = 1; a.clearRect(0, 0, n + 2, n + 2);
-  a.translate(R, R); if (o.rot) a.rotate(o.rot); a.scale(k * (o.sx || 1) * (o.face || 1), k * (o.sy || 1)); a.translate(0, py); P.g = a; P.flip = o.face < 0; const kv = P.vs, ki = P.i; P.relief(o.vol || .42); fn(); P.vs = kv; P.i = ki; P.flip = false;
+  a.translate(R, R); if (o.rot) a.rotate(o.rot); a.scale(k * (o.sx || 1) * (o.face || 1), k * (o.sy || 1)); a.translate(0, py); if (o.sk) a.transform(1, 0, o.sk * (o.face || 1), 1, 0, 0); P.g = a; P.flip = o.face < 0; const kv = P.vs, ki = P.i; P.relief(o.vol || .42); fn(); P.vs = kv; P.i = ki; P.flip = false;
   a.setTransform(1, 0, 0, 1, 0, 0); a.globalCompositeOperation = 'source-atop';
   const gr = a.createLinearGradient(R - R * .35 * LIT.rx, R * .3, R + R * .1, R * 1.75); gr.addColorStop(0, LIT.key); gr.addColorStop(.42, 'rgba(0,0,0,0)'); gr.addColorStop(1, LIT.shade); a.fillStyle = gr; a.fillRect(0, 0, n, n);
   if (o.tint) { a.fillStyle = o.tint; a.fillRect(0, 0, n, n); }
@@ -138,17 +148,26 @@ function drawChar(x, y, o, fn) {
   G.globalAlpha = 1; worldXf();
 }
 
+/* the same character, straight to triangles */
+function charGL(x, y, o, fn) {
+  const z = cam.zoom, k = S * z * (o.sc || 1), py = o.py || 40, sy0 = o.sy || 1, R = (o.r || 85) * k, X = ((x - cam.x) * z + VW / 2 + cam.sx) * S, Y = ((y - cam.y) * z + GY + cam.sy - py * (o.sc || 1) * z * sy0) * S; ex(Zc);
+  const al = o.alpha === undefined ? 1 : o.alpha, n = ceil(R * 2) + 8, bp = G.pop, lay = al < .99 ? G.layerStart(n) : null, v0 = G.nv, i0 = G.ni, f = o.face || 1;
+  G.save(); G.setTransform(1, 0, 0, 1, X, Y); if (o.rot) G.rotate(o.rot); G.scale(k * (o.sx || 1) * f, k * sy0); G.translate(0, py); if (o.sk) G.transform(1, 0, o.sk * f, 1, 0, 0);
+  const dx = R * (.1 + .35 * LIT.rx), dy = R * 1.45, d2 = dx * dx + dy * dy; G.lit = [X - R * .35 * LIT.rx, Y - R * .7, dx / d2, dy / d2]; const kv = P.vs, ki = P.i, kb = P.base; P.g = G; P.flip = f < 0; P.relief(o.vol || .42); fn(); P.vs = kv; P.i = ki; P.base = kb; P.flip = false; G.lit = null; G.restore();
+  const q = 2.5 * S * z * min(1.7, o.sc || 1); G.finish(v0, i0, { tint: o.tint, flash: o.flash, fcol: o.fcol || '#fffbe8', rim: SET.gfx > 0 ? o.rim || LIT.rim : null, dx: q * LIT.rx, dy: -q * .8 }); G.pop = bp; if (lay) G.layerEnd(lay, X - n / 2, Y - n / 2, n, al); worldXf();
+}
+
 /* ---------- glows ---------- */
 const glowC = {};
 function glow(x, y, r, col, a = 1, g = G) {
-  let c = glowC[col]; if (!c) { c = glowC[col] = mkCanvas(128, 128); const q = c.getContext('2d'), gr = q.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, col); gr.addColorStop(.25, col + '99'); gr.addColorStop(.6, col + '2a'); gr.addColorStop(1, col + '00'); q.fillStyle = gr; q.fillRect(0, 0, 128, 128); }
+  let c = glowC[col]; if (!c) { c = glowC[col] = mkCanvas(128, 128); c.small = true; const q = c.getContext('2d'), gr = q.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, col); gr.addColorStop(.25, col + '99'); gr.addColorStop(.6, col + '2a'); gr.addColorStop(1, col + '00'); q.fillStyle = gr; q.fillRect(0, 0, 128, 128); }
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = clamp(a); g.drawImage(c, x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
 }
 
 /* ---------- particles ---------- */
 let parts = [];
 const FX = {
-  add(o) { if (T3.second) return o; const Z = { bit: [.6, 3.4], spark: [.6, 4.2], star: [1, 1], feather: [.7, 1.3], puff: [.5, .8], steam: [.6, .3], fire: [.7, .9], word: [1.5, .3], num: [1.2, .4], ring: [.6, .8], line: [.8, 0] }[o.k] || [.6, 0]; o.z = Z[0]; o.vz = rnd(Z[1]); if (parts.length > (SET.gfx > 0 ? 460 : 220)) parts.shift(); o.t = 0; o.life = o.life || .5; o.vx = o.vx || 0; o.vy = o.vy || 0; o.rot = o.rot || 0; parts.push(o); return o; },
+  add(o) { if (T3.second) return o; const Z = { bit: [.6, 3.4], spark: [.6, 4.2], star: [1, 1], feather: [.7, 1.3], puff: [.5, .8], steam: [.6, .3], fire: [.7, .9], word: [1.5, .3], num: [1.2, .4], ring: [.6, .8], line: [.8, 0] }[o.k] || [.6, 0]; o.z = Z[0]; o.vz = rnd(Z[1]); if (parts.length > (SET.gfx > 0 ? GLX ? 900 : 460 : 260)) parts.shift(); o.t = 0; o.life = o.life || .5; o.vx = o.vx || 0; o.vy = o.vy || 0; o.rot = o.rot || 0; parts.push(o); return o; },
   sparks(x, y, n, col, sp = 520, dir = null, spread = PI) { for (let i = 0; i < n; i++) { const a = dir === null ? rnd(TAU) : dir + rnd(-spread, spread) * .5, v = rnd(.3, 1) * sp; this.add({ k: 'spark', x, y, vx: cos(a) * v, vy: sin(a) * v, col: Array.isArray(col) ? pick(col) : col, w: rnd(2, 5), life: rnd(.14, .38), drag: 5, gr: 500 }); } },
   puff(x, y, n = 5, col = '#fff1d6', sp = 90, r = 11) { for (let i = 0; i < n; i++) this.add({ k: 'puff', x: x + rnd(-8, 8), y: y + rnd(-6, 3), vx: rnd(-sp, sp), vy: rnd(-sp * .7, 0), r: rnd(r * .5, r), col, life: rnd(.25, .55), drag: 4 }); },
   bits(x, y, n, cols, sp = 330) { for (let i = 0; i < n; i++) this.add({ k: 'bit', x, y, vx: rnd(-sp, sp), vy: rnd(-sp * 1.4, -40), w: rnd(4, 11), h: rnd(3, 8), col: pick(cols), life: rnd(.6, 1.2), gr: 1300, rot: rnd(TAU), vr: rnd(-14, 14), bounce: 1 }); },
@@ -168,7 +187,7 @@ const FX = {
   },
   draw(g, words) {
     for (const p of parts) {
-      const isW = p.k === 'word' || p.k === 'num'; if (isW !== words) continue; const u = p.t / p.life, q = 1 - u; if (T3.e) { Zc = p.z + p.vz * p.t; worldXf(g); const k = 1 + max(0, Zc - .7) * .4; if (!isW && k > 1.02) { g.translate(p.x, p.y); g.scale(k, k); g.translate(-p.x, -p.y); } }
+      const isW = p.k === 'word' || p.k === 'num'; if (isW !== words) continue; const u = p.t / p.life, q = 1 - u; if (T3.on) { Zc = p.z + p.vz * p.t; worldXf(g); const k = 1 + max(0, Zc - .7) * .4; if (!isW && k > 1.02) { g.translate(p.x, p.y); g.scale(k, k); g.translate(-p.x, -p.y); } }
       switch (p.k) {
         case 'spark': { const l = .034; g.strokeStyle = p.col; g.lineWidth = p.w * q; g.lineCap = 'round'; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * l, p.y - p.vy * l); g.stroke(); break; }
         case 'puff': g.fillStyle = p.col; g.globalAlpha = q * .85; g.beginPath(); g.arc(p.x, p.y, p.r * (.6 + u), 0, TAU); g.fill(); g.globalAlpha = 1; break;
@@ -182,7 +201,7 @@ const FX = {
         case 'word': case 'num': { const z = p.k === 'word' ? (u < .16 ? easeBack(u / .16) : 1) : (u < .12 ? 1.6 - u * 5 : 1); g.save(); g.translate(p.x, p.y); g.rotate(p.rot); g.scale(z, z); g.globalAlpha = min(1, q * 4); g.font = `${p.sz}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = p.sz * .3; g.strokeStyle = INK; g.strokeText(p.s, 0, p.k === 'word' ? 3 : 0); g.fillStyle = p.col; g.fillText(p.s, 0, 0); g.restore(); break; }
       }
     }
-    if (T3.e) dz(PLAY);
+    if (T3.on) dz(PLAY);
   }
 };
 function shake(a, dx = 0, dy = 0) { cam.trauma = min(1, cam.trauma + a); cam.kx += dx; cam.ky += dy; }
