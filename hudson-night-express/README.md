@@ -31,7 +31,7 @@ A gamepad works too. The pizza is your health: lose a slice and you have five se
 
 ## The true parts
 
-Every stop has three blue roadside signs. Whack one to read it. The signs state real history; the remarks underneath belong to Mike, who is a microwave. Everything you find is kept in the Pocket Guide, with a wildlife page. Where a story is only a legend, the sign says so. Checked in December 2026.
+Every stop has three blue roadside signs. Whack one to read it. The signs state real history; the remarks underneath belong to Mike, who is a microwave. Everything you find is kept in the Pocket Guide, with a wildlife page. Where a story is only a legend, the sign says so. Most were looked up in December 2026; some of the well-known ones were written from general knowledge, so tell us if one is off.
 
 ## Things to come back for
 
