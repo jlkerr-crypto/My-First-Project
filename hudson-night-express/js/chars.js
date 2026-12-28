@@ -21,7 +21,7 @@ function drawHero(h, t) {
   const br = sin(t * 3.4) * 1.2, bob = run ? -abs(sin(ph)) * 5.5 : h.joy ? -abs(sin(t * 9)) * 9 : (h.sw && h.twist < 0 ? 3 : 0) + br * .5, tw = h.sw ? h.twist || 0 : 0, dance = h.joy ? sin(t * 9) : 0, lean = dance * .16 + tw * .26 + (dash ? .34 : h.skid ? -.3 : run ? .15 : surf ? .1 : air ? clamp((h.vy || 0) * .00018, -.12, .16) : 0), g = P.g, phone = h.phone > 0 && !act0(h);
   if (surf) { g.save(); g.translate(0, 3); g.rotate(h.tilt || 0); P.box(-56, -7, 112, 12, 5, '#f2dfb8'); P.box(-52, -5, 104, 4, 2, '#e5383b', 0); g.restore(); }
   /* legs */
-  let l1, l2; if (surf) { l1 = [-23, -7]; l2 = [22, -7]; } else if (run) { l1 = [cos(ph) * 21, -max(0, sin(ph)) * 17]; l2 = [-cos(ph) * 21, -max(0, -sin(ph)) * 17]; } else if (air) { l1 = [-13, -13]; l2 = [15, -20]; } else if (dash) { l1 = [-30, -9]; l2 = [-13, -4]; } else if (h.sw) { l1 = [-19, 0]; l2 = [19, 0]; } else if (h.skid) { l1 = [-26, 0]; l2 = [24, -5]; } else { l1 = [-10, 0]; l2 = [11, h.idleT > 6 && !phone ? -max(0, sin(t * 11)) * 5 : 0]; }
+  let l1, l2; if (surf) { l1 = [-23, -7]; l2 = [22, -7]; } else if (run) { l1 = [-cos(ph) * 23, -max(0, sin(ph)) * 17]; l2 = [cos(ph) * 23, -max(0, -sin(ph)) * 17]; /* a foot lifts on its way forward and slides back while it is down */ } else if (air) { l1 = [-13, -13]; l2 = [15, -20]; } else if (dash) { l1 = [-30, -9]; l2 = [-13, -4]; } else if (h.sw) { l1 = [-19, 0]; l2 = [19, 0]; } else if (h.skid) { l1 = [-26, 0]; l2 = [24, -5]; } else { l1 = [-10, 0]; l2 = [11, h.idleT > 6 && !phone ? -max(0, sin(t * 11)) * 5 : 0]; }
   const leg = (f, c) => { P.limb(f[0] > 0 ? 6 : -6, -30 + bob, f[0] * .7 + 7, (f[1] - 30) / 2, f[0], f[1] - 7, 10, c); P.shape('#5c2d20', q => { q.moveTo(f[0] - 9, f[1]); q.quadraticCurveTo(f[0] - 10, f[1] - 13, f[0] + 2, f[1] - 12); q.quadraticCurveTo(f[0] + 16, f[1] - 10, f[0] + 16, f[1]); q.closePath(); }); };
   const pa = h.pa === undefined ? -2.3 : h.pa, act = h.sw || h.slam || dash, hx = (act ? 9 : 15) + cos(pa) * (act ? 21 : 10), hy = (act ? -48 : -38) + sin(pa) * (act ? 18 : 6), held = () => { g.save(); g.translate(hx, hy); g.rotate(pa); (PEELART[h.peel] || PEELART.wood)(heat, h.reach || 1, t); g.restore(); };
   leg(l1, '#1c2c69');
@@ -36,8 +36,8 @@ function drawHero(h, t) {
   /* scarf knot */
   P.shape('#ff4438', q => { q.ellipse(1, -61, 18, 8, .05, 0, TAU); }); P.line([-9, -58, 10, -57], 2, '#c42430');
   /* head */
-  P.ell(1, -79, 24, 21, '#f6bd8e'); P.ell(-17, -78, 5, 6.5, '#eaa676', 0, 2.4); P.shape('#5b2a1c', q => { q.moveTo(-24, -89); q.quadraticCurveTo(-28, -72, -20, -68); q.quadraticCurveTo(-17, -80, -11, -88); q.closePath(); }, 2);
-  P.ell(24, -75, 6.5, 5.5, '#f09a72', 0, 2.4);
+  P.ell(1, -79, 24, 21, '#f6bd8e'); P.shape('#5b2a1c', q => { q.moveTo(-24, -90); q.quadraticCurveTo(-29, -72, -19, -65); q.quadraticCurveTo(-14, -70, -14, -77); q.lineTo(-9, -74); q.quadraticCurveTo(-6, -82, -7, -90); q.closePath(); }, 2.2);
+  P.shape('#f6b184', q => { q.moveTo(20, -74); q.quadraticCurveTo(32, -74, 30, -67.5); q.quadraticCurveTo(27, -63.5, 19, -66); q.closePath(); }, 2.4); P.ell(18.6, -70, 4.6, 5, '#f6bd8e', 0, 0);
   const mad = h.sw || dash ? .7 : h.hurtT > 0 ? undefined : .12;
   if (h.hurtT > 0) { P.eye(5, -79, 7.5, { pain: 1 }); P.eye(19, -79, 6.5, { pain: -1 }); }
   else if (h.joy) { P.eye(5, -79, 7, { glee: 1 }); P.eye(19, -79, 6.2, { glee: 1 }); } else if (phone) { P.eye(5, -78, 7.6, { lx: .5, ly: 1.1, p: .5 }); P.eye(19, -78, 6.6, { lx: .4, ly: 1.1, p: .5 }); } else if (h.hp <= 2 && !h.sw && !h.blink) { P.eye(5, -79, 8.2, { lx: .3, ly: 0, p: .36, mad: -.5 }); P.eye(19.5, -79, 7.2, { lx: .3, ly: 0, p: .36, mad: .5 }); P.shape('#8fd8ff', q => { q.moveTo(-15, -84 + (t * 14) % 12); q.quadraticCurveTo(-20, -75 + (t * 14) % 12, -15, -74 + (t * 14) % 12); q.quadraticCurveTo(-10, -75 + (t * 14) % 12, -15, -84 + (t * 14) % 12); }, 1.6); }
@@ -47,7 +47,7 @@ function drawHero(h, t) {
   g.save(); g.translate(-1, -5 + (h.hatY || 0)); g.rotate((h.hatY || 0) * -.012); HATS[h.hat || 'cap'].f(); g.restore();
   /* arms and the peel */
   const heldBack = h.sw || dash || air; if (act) held();
-  if (!phone) P.limb(-6, -54, heldBack ? 2 : -14, -40, heldBack ? hx - cos(pa) * 13 : -12 + (run ? cos(ph) * 12 : 0), heldBack ? hy - sin(pa) * 13 : -31, 9, '#24408f');
+  if (!phone) P.limb(-6, -54, heldBack ? 2 : -14, -40, heldBack ? hx - cos(pa) * 13 : -12 + (run ? -cos(ph) * 12 : 0), heldBack ? hy - sin(pa) * 13 : -31, 9, '#24408f');
   if (phone) { P.limb(-6, -54, 6, -36, 25, -50, 9, '#24408f'); g.save(); g.translate(28, -57); g.rotate(-.25); P.box(-6, -11, 13, 22, 3, '#1b1836', 2.4); P.box(-4, -8, 9, 16, 1, '#bff4ff', 0); g.restore(); P.ell(26, -50, 5.6, 5.6, '#fbead0', 0, 2.4); }
   P.limb(11, -54, 14 + cos(pa) * 5, -40, hx, hy, 10, '#4273ea'); P.ell(hx, hy, 6.5, 6.5, '#fbead0', 0, 2.6);
   g.restore();
@@ -70,7 +70,7 @@ function peel(heat, k, t) {
 }
 
 /* ---------- regulars ---------- */
-const legs2 = (e, x, col, foot, w = 8, L = 14) => { const p = e.ph || 0, m = e.moving ? 1 : 0; for (const s of [-1, 1]) { const fx = s * x + cos(p + (s > 0 ? PI : 0)) * 9 * m, fy = -max(0, sin(p + (s > 0 ? PI : 0))) * 8 * m; P.limb(s * x * .8, -L - 6, s * x, -L / 2, fx, fy - 5, w, col); P.shape(foot, g => { g.moveTo(fx - 7, fy); g.quadraticCurveTo(fx - 7, fy - 9, fx + 3, fy - 9); g.quadraticCurveTo(fx + 12, fy - 7, fx + 12, fy); g.closePath(); }, 2.6); } };
+const legs2 = (e, x, col, foot, w = 8, L = 14) => { const p = e.ph || 0, m = e.moving ? 1 : 0; for (const s of [-1, 1]) { const fx = s * x - cos(p + (s > 0 ? PI : 0)) * 9 * m, fy = -max(0, sin(p + (s > 0 ? PI : 0))) * 8 * m; P.limb(s * x * .8, -L - 6, s * x, -L / 2, fx, fy - 5, w, col); P.shape(foot, g => { g.moveTo(fx - 7, fy); g.quadraticCurveTo(fx - 7, fy - 9, fx + 3, fy - 9); g.quadraticCurveTo(fx + 12, fy - 7, fx + 12, fy); g.closePath(); }, 2.6); } };
 const mood = e => { if (e.dizzy) return { x: 1 }; if (e.flash > .12 || e.stun > .12 && !e.boss) return { pain: 1 }; const w = Game.W, tm = w ? w.t : 0; if (e.tell > 0) return { lx: .7, ly: .1, mad: 1.05, p: .4 }; if (w && e.id && !e.boss) { if (w.smug > 0 && !e.hot) return { glee: 1 }; if (w.hero.tier > 2) return { fear: 1, lx: .3, mad: .6 }; } if ((tm + (e.id || 0) * .37) % 3.9 < .1) return { shut: 1 }; return { lx: .6, ly: w && e.id ? clamp((w.hero.y - e.y) / 160, -.8, .6) : .1, mad: .5 }; };
 const RIG = {
   rat(e, t) {

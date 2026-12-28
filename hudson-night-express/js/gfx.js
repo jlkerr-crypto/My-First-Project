@@ -191,7 +191,7 @@ const FX = {
   },
   draw(g, words) {
     for (const p of parts) {
-      const isW = p.k === 'word' || p.k === 'num'; if (isW !== words) continue; const u = p.t / p.life, q = 1 - u; if (T3.on) { Zc = p.z + p.vz * p.t; worldXf(g); const k = 1 + max(0, Zc - .7) * .4; if (!isW && k > 1.02) { g.translate(p.x, p.y); g.scale(k, k); g.translate(-p.x, -p.y); } }
+      const isW = p.k === 'word' || p.k === 'num'; if (words === 2 ? p.k !== 'steam' : isW !== words || p.k === 'steam') continue; /* steam goes in its own pass, behind the courier */ const u = p.t / p.life, q = 1 - u; if (T3.on) { Zc = p.z + p.vz * p.t; worldXf(g); const k = 1 + max(0, Zc - .7) * .4; if (!isW && k > 1.02) { g.translate(p.x, p.y); g.scale(k, k); g.translate(-p.x, -p.y); } }
       switch (p.k) {
         case 'spark': { const l = .034; g.strokeStyle = p.col; g.lineWidth = p.w * q; g.lineCap = 'round'; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * l, p.y - p.vy * l); g.stroke(); break; }
         case 'puff': g.fillStyle = p.col; g.globalAlpha = q * .85; g.beginPath(); g.arc(p.x, p.y, p.r * (.6 + u), 0, TAU); g.fill(); g.globalAlpha = 1; break;
