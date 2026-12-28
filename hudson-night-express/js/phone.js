@@ -5,13 +5,13 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 /* ---------- faces ---------- */
 function avatar(g, who, x, y, r) {
   const pg = P.g, pf = P.flip, pv = P.vs; P.g = g; P.flip = false; P.vs = 0; g.save(); g.translate(x, y); g.scale(r / 26, r / 26); P.ell(0, 0, 25, 25, WHO[who][1], 0, 3);
-  if (who === 'fr') { P.ell(-13, -15, 8, 8, '#5b2a1c', 0, 2); P.ell(0, 3, 15, 14, '#f6bd8e', 0, 2.4); P.shape('#5b2a1c', q => { q.moveTo(-16, 4); q.quadraticCurveTo(-18, -16, 0, -16); q.quadraticCurveTo(17, -16, 16, 0); q.quadraticCurveTo(6, -2, 1, -7); q.quadraticCurveTo(-5, 0, -11, 2); q.closePath(); }, 2); P.eye(3, 4, 4.6, { lx: .4, p: .54 }); P.eye(11, 4, 4.2, { lx: .4, p: .54 }); P.line([4, 12, 8, 13.5, 12, 12], 1.8); }
+  if (who === 'fr') { const lw = P.w; g.translate(0, 53); g.scale(.63, .63); frankieHead(1, 0); P.w = lw; }
   else if (who === 'ma') { P.ell(0, -17, 8, 7, '#d9d0e4', 0, 2); P.ell(0, 3, 15, 14, '#f0b48a', 0, 2.4); P.shape('#d9d0e4', q => { q.moveTo(-16, 4); q.quadraticCurveTo(-19, -16, 0, -15); q.quadraticCurveTo(19, -16, 16, 4); q.quadraticCurveTo(10, -6, 0, -7); q.quadraticCurveTo(-10, -6, -16, 4); }, 2); P.eye(-4, 4, 4.4, { mad: -.4 }); P.eye(6, 4, 4.4, { mad: .4 }); g.strokeStyle = '#e5383b'; g.lineWidth = 1.8; for (const X of [-4, 6]) { g.beginPath(); g.arc(X, 4, 6, 0, TAU); g.stroke(); } P.line([-3, 13, 1, 12, 5, 13], 1.8); }
   else if (who === 'sal') { P.ell(0, 2, 15, 15, '#e8a676', 0, 2.4); P.ell(-7, -17, 7, 6, '#fff', 0, 2); P.ell(7, -17, 7, 6, '#fff', 0, 2); P.box(-12, -16, 24, 8, 2, '#fff', 2); P.eye(-4, 0, 4, { mad: .3 }); P.eye(6, 0, 4, { mad: -.3 }); P.ell(1, 5, 4, 3, '#d98a5c', 0, 1.6); P.shape('#3e3354', q => { q.moveTo(1, 7); q.quadraticCurveTo(-9, 5, -13, 12); q.quadraticCurveTo(-5, 14, 1, 11); q.quadraticCurveTo(7, 14, 15, 12); q.quadraticCurveTo(11, 5, 1, 7); }, 1.6); }
   else if (who === 'mk') { P.box(-17, -12, 34, 24, 5, '#eadfe4', 2.4); P.box(-13, -8, 20, 16, 3, '#443585', 1.8); P.eye(-7, 0, 3.8, { mad: .7 }); P.eye(2, 0, 3.8, { mad: -.7 }); P.box(10, -8, 4, 6, 1, '#58e07c', 1); }
   else if (who === 'bv') { P.ell(0, 3, 16, 14, '#8a5434', 0, 2.4); P.ell(8, 8, 9, 6, '#c08a5a', 0, 1.6); P.box(4, 11, 4, 7, 1, '#fff', 1.4); P.box(8, 11, 4, 7, 1, '#fff', 1.4); P.eye(-2, 0, 4.2, { mad: .4 }); P.eye(8, 0, 3.9, { mad: -.4 }); P.box(-15, -13, 28, 4, 2, '#1a1838', 1.6); P.box(-10, -24, 18, 12, 2, '#1a1838', 1.6); P.box(-10, -16, 18, 3, 0, '#5ce8d0', 0); }
   else if (who === 'un') { for (const [x, y, r] of [[-9, 3, 9], [9, 3, 9], [0, -4, 11], [0, 6, 9]]) P.ell(x, y, r, r, '#fff', 0, 2.2); P.ell(0, 3, 13, 8, '#fff', 0, 0); P.eye(-4, 1, 3.6, {}); P.eye(5, 1, 3.6, {}); P.line([-2, 9, 1, 8, 4, 9], 1.6); }
-  else { P.ell(0, 5, 14, 13, '#f6bd8e', 0, 2.4); P.shape('#24408f', q => { q.moveTo(-15, 0); q.quadraticCurveTo(-16, -16, 0, -16); q.quadraticCurveTo(16, -16, 15, 0); q.closePath(); }, 2); P.eye(2, 6, 4.4, { lx: .4 }); P.eye(10, 6, 4, { lx: .4 }); }
+  else { g.translate(-1, 51); g.scale(.56, .56); heroHead({}, 1, 'calm'); }
   g.restore(); P.g = pg; P.flip = pf; P.vs = pv;
 }
 

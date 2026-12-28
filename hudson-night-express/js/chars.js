@@ -4,7 +4,7 @@ const HOT = ['#fff6d8', '#ffe07a', '#ffb52e', '#ff7a1f'];
 
 /* ---------- hats: one from every boss ---------- */
 const HATS = {
-  cap: { n: 'Night courier cap', d: 'Standard issue. Slightly too big.', f() { P.shape('#24408f', g => { g.moveTo(-24, -88); g.quadraticCurveTo(-30, -112, -4, -113); g.quadraticCurveTo(28, -114, 25, -89); g.closePath(); }); P.box(-24, -95, 49, 9, 3, '#ffc63a'); P.shape('#141b47', g => { g.moveTo(4, -88); g.quadraticCurveTo(34, -92, 41, -81); g.quadraticCurveTo(24, -80, 4, -84); g.closePath(); }); P.ell(4, -103, 5.5, 5.5, '#ffc63a', 0, 2); } },
+  cap: { n: 'Night courier cap', d: 'Standard issue. Slightly too heroic.', f() { P.shape('#24408f', g => { g.moveTo(-24, -90); g.quadraticCurveTo(-33, -108, -17, -114); g.quadraticCurveTo(2, -122, 25, -113); g.quadraticCurveTo(31, -104, 25, -90); g.closePath(); }); P.shape('#3460c8', g => { g.moveTo(-20, -109); g.quadraticCurveTo(2, -119, 23, -110); g.quadraticCurveTo(4, -112, -20, -109); }, 0); P.box(-24.5, -95, 50, 8, 2.5, '#16205a'); P.line([-22, -93.4, 23, -93.4], 1.7, '#ffc63a'); P.shape('#0f1540', g => { g.moveTo(2, -89); g.quadraticCurveTo(28, -91, 41, -81); g.quadraticCurveTo(24, -81.4, 4, -84.4); g.closePath(); }); P.line([10, -87.6, 24, -86.6, 34, -83.4], 1.6, '#5a78d8'); P.shape('#fff1d6', g => { g.moveTo(8, -105); g.quadraticCurveTo(-4, -113, -9, -108); g.quadraticCurveTo(-5, -102, 8, -100); g.quadraticCurveTo(20, -102, 24, -108); g.quadraticCurveTo(19, -113, 8, -105); }, 1.9); P.poly([1.6, -109, 14.4, -109, 8, -95.6], '#ffc63a', 2.1); P.ell(8, -105.4, 1.7, 1.7, '#e5383b', 0, 0); } },
   crown: { n: 'Crown of Track 29', d: 'Won from Ratsputin. Smells of tunnel.', f() { P.poly([-24, -88, -28, -116, -14, -103, 0, -122, 13, -103, 27, -117, 24, -88], '#ffc63a'); P.ell(0, -97, 4.5, 4.5, '#e5383b', 0, 2); P.ell(-15, -95, 3, 3, '#1fb5a8', 0, 2); P.ell(15, -95, 3, 3, '#1fb5a8', 0, 2); } },
   fedora: { n: 'The Coofather’s fedora', d: 'An offer you cannot hat-fuse.', f() { P.shape('#4a3b5c', g => { g.moveTo(-20, -92); g.quadraticCurveTo(-22, -119, -4, -114); g.quadraticCurveTo(18, -122, 21, -92); g.closePath(); }); P.box(-20, -99, 41, 8, 2, '#e5383b'); P.ell(0, -90, 37, 6.5, '#5b4a70', -.04); } },
   ball: { n: 'Rally cap', d: 'Inside out, as tradition demands.', f() { P.shape('#f7efe0', g => { g.moveTo(-24, -87); g.quadraticCurveTo(-24, -115, 0, -115); g.quadraticCurveTo(25, -115, 24, -87); g.closePath(); }); P.line([-12, -112, -9, -90], 2, '#e5383b'); P.line([10, -112, 8, -90], 2, '#e5383b'); P.shape('#e5383b', g => { g.moveTo(2, -89); g.quadraticCurveTo(34, -97, 40, -84); g.quadraticCurveTo(22, -82, 2, -85); g.closePath(); }); } },
@@ -20,41 +20,94 @@ const HATS = {
 const gait = (p, s, lift, d) => { const u = ((p / TAU) % 1 + 1) % 1; if (u < d) return [s - 2 * s * u / d, 0]; const v = (u - d) / (1 - d), e = v * v * (3 - 2 * v); return [-s + 2 * s * e, -sin(v * PI) * lift]; };
 const RUN = { s: 25, d: .4 }, WALK = { s: 11, d: .55 }, rate = g => TAU * g.d / (2 * g.s);
 const act0 = h => h.sw || h.slam || h.anim === 'dash' || h.anim === 'air' || h.anim === 'surf';
-function drawHero(h, t) {
-  const heat = h.tier || 0, run = h.anim === 'run', air = h.anim === 'air', dash = h.anim === 'dash', surf = h.anim === 'surf', ph = h.ph || 0;
-  const br = sin(t * 3.4) * 1.2, bob = run ? -(1 + cos(2 * (ph - TAU * .45))) * 3 : h.joy ? -abs(sin(t * 9)) * 9 : (h.sw && h.twist < 0 ? 3 : 0) + br * .5, tw = h.sw ? h.twist || 0 : 0, dance = h.joy ? sin(t * 9) : 0, lean = dance * .16 + tw * .26 + (dash ? .34 : h.skid ? -.3 : run ? .15 : surf ? .1 : air ? clamp((h.vy || 0) * .00018, -.12, .16) : 0), g = P.g, phone = h.phone > 0 && !act0(h);
-  if (surf) { g.save(); g.translate(0, 3); g.rotate(h.tilt || 0); P.box(-56, -7, 112, 12, 5, '#f2dfb8'); P.box(-52, -5, 104, 4, 2, '#e5383b', 0); g.restore(); }
-  /* legs */
-  let l1, l2; if (surf) { l1 = [-23, -7]; l2 = [22, -7]; } else if (run) { l1 = gait(ph, RUN.s, 19, RUN.d); l2 = gait(ph + PI, RUN.s, 19, RUN.d); } else if (air) { l1 = [-13, -13]; l2 = [15, -20]; } else if (dash) { l1 = [-30, -9]; l2 = [-13, -4]; } else if (h.sw) { l1 = [-19, 0]; l2 = [19, 0]; } else if (h.skid) { l1 = [-26, 0]; l2 = [24, -5]; } else { l1 = [-10, 0]; l2 = [11, h.idleT > 6 && !phone ? -max(0, sin(t * 11)) * 5 : 0]; }
-  const leg = (f, c) => { P.limb(f[0] > 0 ? 6 : -6, -30 + bob, f[0] * .7 + 7, (f[1] - 30) / 2, f[0], f[1] - 7, 10, c); P.shape('#5c2d20', q => { q.moveTo(f[0] - 9, f[1]); q.quadraticCurveTo(f[0] - 10, f[1] - 13, f[0] + 2, f[1] - 12); q.quadraticCurveTo(f[0] + 16, f[1] - 10, f[0] + 16, f[1]); q.closePath(); }); };
-  const pa = h.pa === undefined ? -2.3 : h.pa, act = h.sw || h.slam || dash, hx = (act ? 9 : 15) + cos(pa) * (act ? 21 : 10), hy = (act ? -48 : -38) + sin(pa) * (act ? 18 : 6), held = () => { g.save(); g.translate(hx, hy); g.rotate(pa); (PEELART[h.peel] || PEELART.wood)(heat, h.reach || 1, t); g.restore(); };
-  leg(l1, '#1c2c69');
-  g.save(); g.translate(0, bob); g.rotate(lean); if (!act) held();
-  /* pizza box backpack */
-  g.save(); g.translate(-19, -50); g.rotate(-.1 + (run ? sin(ph * 2) * .05 : 0)); P.box(-15, -21, 21, 41, 3, '#fbead0'); P.box(-15, -15, 21, 5, 0, '#e5383b', 0); P.box(-15, 10, 21, 5, 0, '#e5383b', 0); P.ell(-5, 0, 6.5, 6.5, heat > 1 ? '#ffc63a' : '#e5383b', 0, 0); g.restore();
-  leg(l2, '#24408f');
-  /* coat */
-  const fl = (run || dash) ? -7 : 0; P.shape('#3463d6', q => { q.moveTo(-14, -61); q.quadraticCurveTo(-21, -40, -22 + fl, -20); q.quadraticCurveTo(0, -14, 21, -21); q.quadraticCurveTo(21, -44, 14, -61); q.closePath(); });
-  P.shape('rgba(18,14,70,.32)', q => { q.moveTo(-14, -61); q.quadraticCurveTo(-21, -40, -22 + fl, -20); q.quadraticCurveTo(-10, -16, -3, -17); q.quadraticCurveTo(-9, -40, -5, -61); q.closePath(); }, 0);
-  P.line([6, -56, 7, -20], 2.4); for (const y of [-49, -39, -29]) P.ell(12, y, 2.5, 2.5, '#ffc63a', 0, 0);
-  /* scarf knot */
-  P.shape('#ff4438', q => { q.ellipse(1, -61, 18, 8, .05, 0, TAU); }); P.line([-9, -58, 10, -57], 2, '#c42430');
+/* joints: where the elbow or knee goes when the hand or foot is told where to be. s picks which way it bends */
+const joint = (x1, y1, x2, y2, a, b, s) => { const dx = x2 - x1, dy = y2 - y1, d = hypot(dx, dy) || 1; if (d >= a + b - .2) return [x1 + dx * a / (a + b), y1 + dy * a / (a + b)]; const q = clamp((a * a - b * b + d * d) / (2 * d), -a, a), k = Math.sqrt(max(0, a * a - q * q)) * s; return [x1 + dx / d * q - dy / d * k, y1 + dy / d * q + dx / d * k]; };
+const bone = (a, w, col, ink = 2.9) => { P.line(a, w + ink * 2); P.line(a, w, col); };
+const COAT = { hi: '#4f86ff', md: '#3266e3', lo: '#2348b0', trim: '#ffc63a', pant: '#232a63', pantLo: '#1a1f4e', boot: '#5c2d20', glove: '#d9843f', gloveLo: '#8f4a20', gloveHi: '#f2aa62', skin: '#f7bf90', skinLo: '#e69a70', hair: '#4a2114', red: '#ff4438', redLo: '#c4222e' };
+/* a closed fist, drawn round whatever it holds */
+const fist = (x, y, r = 0, s = 1) => { const g = P.g; g.save(); g.translate(x, y); g.rotate(r); g.scale(s, s); P.shape(COAT.glove, q => { q.roundRect(-7, -6.4, 14, 12.8, 5); }, 2.7); P.line([-2.4, -4.6, -2.4, 2.2], 1.3, COAT.gloveLo); P.line([2, -4.8, 2, 2.2], 1.3, COAT.gloveLo); P.line([-4.4, -4.2, 4.6, -4.4], 1.6, COAT.gloveHi); P.line([-4.4, 3.6, 3.4, 3], 3.6, COAT.gloveLo); P.line([-4.4, 3.4, 3, 2.8], 2.1, COAT.gloveHi); g.restore(); };
+const arm = (x, y, hx, hy, s, c1, c2) => { const e = joint(x, y, hx, hy, 13.5, 13, s), a = atan2(hy - e[1], hx - e[0]); bone([x, y, e[0], e[1], hx, hy], 9.6, c1); P.line([x + 1.4, y - 1, e[0] + 1, e[1] - 1], 3, c2); const cx = hx - cos(a) * 6.5, cy = hy - sin(a) * 6.5, nx = -sin(a) * 5, ny = cos(a) * 5; P.line([cx - nx, cy - ny, cx + nx, cy + ny], 6.4); P.line([cx - nx, cy - ny, cx + nx, cy + ny], 3.2, COAT.trim); return a; };
+/* the face carries the acting: brows first, then lids, then the mouth */
+function heroFace(h, t, m, her) {
+  const g = P.g, look = m === 'phone' ? [.5, 1] : [.55, m === 'air' ? clamp((h.vy || 0) / 500, -1, 1) * .7 : 0];
+  const eye = (x, r, far) => { const y = -79.5; if (m === 'hurt') { P.line(far ? [x + 4, y - 4, x - 3.4, y, x + 4, y + 4] : [x - 4.6, y - 4.4, x + 3.6, y, x - 4.6, y + 4.4], 3.2); return; } if (m === 'joy') { P.line([x - r, y + 2.4, x, y - 3.4, x + r, y + 2.4], 3.2); return; } if (m === 'blink') { P.line([x - r, y + 1, x, y + 2.8, x + r, y + 1], 2.8); return; }
+    const w = m === 'scared' ? 1.16 : 1, top = m === 'fight' ? y - 3.6 : y - 6.4 * w, tilt = m === 'scared' ? -1 : m === 'fight' ? 2.2 : .35, bot = y + 5.6 * w, hw = r * w, inn = far ? -tilt : tilt;
+    const lid = q => { q.moveTo(x - hw, top + 2.2 - inn); q.quadraticCurveTo(x, top - 1.6, x + hw, top + 2.2 + inn); q.quadraticCurveTo(x + hw + .6, bot - 1, x + hw * .2, bot); q.quadraticCurveTo(x - hw - .8, bot, x - hw, top + 2.2 - inn); q.closePath(); };
+    P.shape('#ffffff', lid, .9); const ix = x + look[0] * r * .46, iy = y + .8 + look[1] * 2.4, k = m === 'scared' ? .62 : 1; g.save(); g.beginPath(); lid(g); g.clip(); P.ell(ix, iy, 3.4 * k, 4.9 * k, '#2f7be0', 0, 0); P.ell(ix + .2, iy + .3, 2 * k, 3.2 * k, INK, 0, 0); g.restore(); P.ell(ix + 1.2, iy - 1.7, 1.2, 1.35, '#fff', 0, 0); P.line([x - hw - .5, top + 2.4 - inn, x, top - .1, x + hw + .5, top + 2.4 + inn], 2.9); };
+  eye(4.8, 4.9, 0); eye(16.4, 4.1, 1);
+  /* brows */
+  const b = { fight: [-3.2, 3.6], hurt: [-2.4, 2.6], joy: [1.6, -1.2], scared: [2.6, -2.2], phone: [.6, -.4], air: [-1.8, 1.6] }[m] || [-.9, .3], by = -89 + (m === 'joy' || m === 'scared' ? -1.6 : m === 'fight' ? 1.6 : 0); if (her) { P.line([.4, by + 1 + b[0], 6, by - .6, 10.4, by + 1 + b[1]], 2.2, COAT.hair); P.line([13.4, by + 1 + b[1], 17.6, by - .4, 21, by + 1 + b[0] * .8], 2, COAT.hair); } else { P.poly([-1.6, by + b[0] - 1.4, 11.2, by + b[1] - 2.2, 10.8, by + b[1] + 1.8, -1, by + b[0] + 1.6], COAT.hair, .5); P.poly([13.2, by + b[1] - 2.2, 21.8, by + b[0] * .8 - 1, 21.4, by + b[0] * .8 + 1.6, 13.4, by + b[1] + 1.8], COAT.hair, .5); }
+  /* nose, and a plaster on the cheek from the turnstile incident */
+  P.shape(COAT.skin, q => { q.moveTo(21, -75.4); q.quadraticCurveTo(26, -72.8, 25.2, -70.6); q.quadraticCurveTo(24, -69, 20, -69.8); q.closePath(); }, 1.9); P.ell(19.6, -72.6, 2.2, 3, COAT.skin, 0, 0); P.line([20.6, -70, 23, -69.8], 1.3, COAT.skinLo); if (her) { for (const [x, y] of [[-1, -71], [2.4, -69.4], [3, -72.4]]) P.ell(x, y, .9, .9, COAT.skinLo, 0, 0); if (m !== 'hurt') { P.line([-.6, -82.6, -3.4, -84.6], 2); P.line([-.8, -80.8, -3.8, -81.6], 1.8); } } else { g.save(); g.translate(-1.6, -69.6); g.rotate(-.5); P.box(-4.4, -1.9, 8.8, 3.8, 1.6, '#fff1d6', .9); g.restore(); }
+  /* mouth */
+  if (m === 'hurt') { P.shape('#7a1f3d', q => { q.moveTo(8, -64); q.quadraticCurveTo(13, -69.4, 18.6, -65); q.quadraticCurveTo(14, -61.4, 8, -64); }, 1.9); P.line([10.4, -65.4, 16.6, -66], 1.8, '#fff'); }
+  else if (m === 'shout' || m === 'joy') { P.shape('#7a1f3d', q => { q.moveTo(6.4, -68.4); q.quadraticCurveTo(13.6, -66.4, 20.4, -68.6); q.quadraticCurveTo(19.4, -59.4, 13.2, -59.4); q.quadraticCurveTo(7.4, -60, 6.4, -68.4); }, 2); P.line([8.8, -66.4, 13.6, -65.6, 18.4, -66.6], 2.4, '#fff'); P.ell(13.4, -61.2, 3.4, 1.5, '#ff7a80', 0, 0); }
+  else if (h.sw || m === 'grin') { P.shape('#fff', q => { q.moveTo(7, -67.4); q.quadraticCurveTo(14, -65.6, 20.4, -68.6); q.quadraticCurveTo(17.6, -61.4, 11.6, -62.4); q.quadraticCurveTo(8, -63.4, 7, -67.4); }, 1.9); P.line([13.6, -66, 13.4, -62.6], 1, '#c9b8b0'); }
+  else if (m === 'scared') P.line([8, -64.6, 11, -66.2, 14, -64.6, 17.4, -66.4], 2.3); else { P.shape(COAT.skin, q => { q.moveTo(6.6, -65); q.quadraticCurveTo(12, -62.2, 17.2, -66); }, 1.15); P.line([17, -66.6, 17.9, -65.7], 1.3); }
+}
+const m0 = (h, dash, air, phone) => h.hurtT > 0 ? 'hurt' : h.joy ? 'joy' : phone ? 'phone' : h.blink && !h.sw ? 'blink' : h.sw && h.sw.heavy || h.slam ? 'fight' : h.sw || dash ? 'fight' : h.hp <= 2 ? 'scared' : air ? 'air' : h.grin ? 'grin' : 'calm';
+function heroHead(h, t, m) {
+  const g = P.g, C = COAT;
   /* head */
-  P.ell(1, -79, 24, 21, '#f6bd8e'); P.shape('#5b2a1c', q => { q.moveTo(-24, -90); q.quadraticCurveTo(-29, -72, -19, -65); q.quadraticCurveTo(-14, -70, -14, -77); q.lineTo(-9, -74); q.quadraticCurveTo(-6, -82, -7, -90); q.closePath(); }, 2.2);
-  P.shape('#f6b184', q => { q.moveTo(20, -74); q.quadraticCurveTo(32, -74, 30, -67.5); q.quadraticCurveTo(27, -63.5, 19, -66); q.closePath(); }, 2.4); P.ell(18.6, -70, 4.6, 5, '#f6bd8e', 0, 0);
-  const mad = h.sw || dash ? .7 : h.hurtT > 0 ? undefined : .12;
-  if (h.hurtT > 0) { P.eye(5, -79, 7.5, { pain: 1 }); P.eye(19, -79, 6.5, { pain: -1 }); }
-  else if (h.joy) { P.eye(5, -79, 7, { glee: 1 }); P.eye(19, -79, 6.2, { glee: 1 }); } else if (phone) { P.eye(5, -78, 7.6, { lx: .5, ly: 1.1, p: .5 }); P.eye(19, -78, 6.6, { lx: .4, ly: 1.1, p: .5 }); } else if (h.hp <= 2 && !h.sw && !h.blink) { P.eye(5, -79, 8.2, { lx: .3, ly: 0, p: .36, mad: -.5 }); P.eye(19.5, -79, 7.2, { lx: .3, ly: 0, p: .36, mad: .5 }); P.shape('#8fd8ff', q => { q.moveTo(-15, -84 + (t * 14) % 12); q.quadraticCurveTo(-20, -75 + (t * 14) % 12, -15, -74 + (t * 14) % 12); q.quadraticCurveTo(-10, -75 + (t * 14) % 12, -15, -84 + (t * 14) % 12); }, 1.6); }
-  else if (h.blink) { P.eye(6, -80, 6, { shut: 1 }); P.eye(18, -80, 5, { shut: 1 }); }
-  else { P.eye(5, -79, 8.2, { lx: .4, ly: air ? clamp((h.vy || 0) / 500, -1, 1) * .8 : 0, mad, p: .52 }); P.eye(19.5, -79, 7.2, { lx: .4, ly: air ? clamp((h.vy || 0) / 500, -1, 1) * .8 : 0, mad: mad === undefined ? undefined : -mad, p: .52 }); }
-  if (h.hurtT > 0) P.ell(13, -65, 5, 4, '#7a1f3d', 0, 2); else if (h.sw && h.sw.heavy || h.joy || h.slam) P.shape('#7a1f3d', q => { q.moveTo(6, -70); q.quadraticCurveTo(14, -68, 22, -70); q.quadraticCurveTo(20, -56, 13, -56); q.quadraticCurveTo(7, -57, 6, -70); }, 2.2); else if (h.sw || h.grin) { P.shape('#fff', q => { q.moveTo(7, -69); q.quadraticCurveTo(15, -66, 21, -69); q.quadraticCurveTo(15, -61, 7, -69); }, 1.8); } else P.line([9, -67, 14, -65.5, 19, -67], 2.2);
-  g.save(); g.translate(-1, -5 + (h.hatY || 0)); g.rotate((h.hatY || 0) * -.012); HATS[h.hat || 'cap'].f(); g.restore();
-  /* arms and the peel */
-  const heldBack = h.sw || dash || air; if (act) held();
-  if (!phone) P.limb(-6, -54, heldBack ? 2 : -14, -40, heldBack ? hx - cos(pa) * 13 : -12 + (run ? -l2[0] * .52 : 0), heldBack ? hy - sin(pa) * 13 : -31, 9, '#24408f');
-  if (phone) { P.limb(-6, -54, 6, -36, 25, -50, 9, '#24408f'); g.save(); g.translate(28, -57); g.rotate(-.25); P.box(-6, -11, 13, 22, 3, '#1b1836', 2.4); P.box(-4, -8, 9, 16, 1, '#bff4ff', 0); g.restore(); P.ell(26, -50, 5.6, 5.6, '#fbead0', 0, 2.4); }
-  P.limb(11, -54, 14 + cos(pa) * 5, -40, hx, hy, 10, '#4273ea'); P.ell(hx, hy, 6.5, 6.5, '#fbead0', 0, 2.6);
+  g.save(); g.translate(2, -59); g.scale(.93, .93); g.translate(-2, 59);
+  P.shape(C.hair, q => { q.moveTo(-18.6, -88); q.quadraticCurveTo(-19, -106, 2, -106); q.quadraticCurveTo(24, -106, 23, -88); q.closePath(); }); P.shape(C.hair, q => { q.moveTo(-18, -92); q.quadraticCurveTo(-25, -80, -19.4, -68); q.lineTo(-21.6, -64.4); q.quadraticCurveTo(-13, -63, -8, -67); q.lineTo(-4, -92); q.closePath(); });
+  P.shape(C.skin, q => { q.moveTo(-14, -98); q.lineTo(-13, -74); q.quadraticCurveTo(-11.6, -65.4, -3.6, -61.2); q.quadraticCurveTo(5, -57, 13, -57.4); q.quadraticCurveTo(19, -58.4, 20, -65); q.quadraticCurveTo(22.6, -76, 22.4, -98); q.closePath(); });
+  P.shape(C.skinLo, q => { q.moveTo(-12.4, -76); q.quadraticCurveTo(-11, -65.6, -3.6, -61.4); q.quadraticCurveTo(5, -57.4, 13, -57.8); q.quadraticCurveTo(3, -61.4, -2.6, -67.4); q.quadraticCurveTo(-6.4, -72, -7, -80); q.closePath(); }, 0);
+  P.shape(C.hair, q => { q.moveTo(-18, -96); q.quadraticCurveTo(4, -106, 22.6, -99); q.lineTo(23, -92); q.quadraticCurveTo(19, -96.6, 14.6, -93.4); q.quadraticCurveTo(11.6, -96.6, 6, -92.6); q.quadraticCurveTo(3, -95, -1, -90); q.quadraticCurveTo(-5, -84, -7.4, -72); q.lineTo(-16.6, -79); q.closePath(); }, 0); P.ell(-11.4, -76, 4.4, 5.6, C.skin, -.1, 2.3); P.line([-12.6, -77.6, -10, -75.4], 1.6, C.skinLo);
+  heroFace(h, t, m); if (h.sw && h.sw.heavy || h.slam) { P.shape('#7a1f3d', q => { q.moveTo(6.4, -68.4); q.quadraticCurveTo(13.6, -66.4, 20.4, -68.6); q.quadraticCurveTo(19.4, -59.4, 13.2, -59.4); q.quadraticCurveTo(7.4, -60, 6.4, -68.4); }, 2); P.line([8.8, -66.4, 13.6, -65.6, 18.4, -66.6], 2.4, '#fff'); }
+  if (m === 'scared') P.shape('#8fd8ff', q => { const y = (t * 14) % 12; q.moveTo(-16, -86 + y); q.quadraticCurveTo(-21, -77 + y, -16, -76 + y); q.quadraticCurveTo(-11, -77 + y, -16, -86 + y); }, 1.6);
+  g.save(); g.translate(1.4, -8.6 + (h.hatY || 0)); g.rotate((h.hatY || 0) * -.012); HATS[h.hat || 'cap'].f(); g.restore(); g.restore();
+}
+function drawHero(h, t) {
+  const heat = h.tier || 0, run = h.anim === 'run', air = h.anim === 'air', dash = h.anim === 'dash', surf = h.anim === 'surf', ph = h.ph || 0, C = COAT;
+  const br = sin(t * 3.4) * 1.1, bob = run ? -(1 + cos(2 * (ph - TAU * .45))) * 2.6 + 1.5 : h.joy ? -abs(sin(t * 9)) * 8 : surf ? 5 : (h.sw ? (h.twist < 0 ? 4 : 2) : 0), tw = h.sw ? h.twist || 0 : 0, dance = h.joy ? sin(t * 9) : 0, lean = dance * .1 + tw * .26 + (dash ? .34 : h.skid ? -.26 : run ? .17 : surf ? .1 : air ? clamp((h.vy || 0) * .00018, -.12, .16) : 0), g = P.g, phone = h.phone > 0 && !act0(h);
+  if (surf) { g.save(); g.translate(0, 3); g.rotate(h.tilt || 0); P.box(-56, -7, 112, 12, 5, '#f2dfb8'); P.box(-52, -5, 104, 4, 2, '#e5383b', 0); g.restore(); }
+  /* legs: hip, knee, ankle */
+  let l1, l2; if (surf) { l1 = [-23, -7]; l2 = [22, -7]; } else if (run) { l1 = gait(ph, RUN.s, 19, RUN.d); l2 = gait(ph + PI, RUN.s, 19, RUN.d); } else if (air) { const u = clamp((h.vy || 0) / 700, -1, 1); l1 = [-15 - u * 3, -7 + u * 3]; l2 = [15, -20 + u * 11]; } else if (dash) { l1 = [-32, -9]; l2 = [-13, -3]; } else if (h.sw) { l1 = [-22, 0]; l2 = [21, 0]; } else if (h.skid) { l1 = [-24, 0]; l2 = [25, -4]; } else { l1 = [-14, 0]; l2 = [13, h.idleT > 6 && !phone ? -max(0, sin(t * 11)) * 5 : 0]; }
+  const hip = -41 + bob, leg = (f, c, x) => {
+    const lx = x + lean * 4, ax = f[0] - 1, ay = f[1] - 9, k = joint(lx, hip, ax, ay, 19, 17, -1); bone([lx, hip, k[0], k[1], ax, ay], 10.6, c); const mx = lerp(k[0], ax, .42), my = lerp(k[1], ay, .42); bone([mx, my, ax, ay], 11, C.boot);
+    const a = atan2(ay - k[1], ax - k[0]), nx = -sin(a) * 5.6, ny = cos(a) * 5.6; P.line([mx - nx, my - ny, mx + nx, my + ny], 7); P.line([mx - nx, my - ny, mx + nx, my + ny], 3.6, '#a8643c');
+    P.shape(C.boot, q => { q.moveTo(f[0] - 9, f[1]); q.quadraticCurveTo(f[0] - 9, f[1] - 13, f[0], f[1] - 13); q.quadraticCurveTo(f[0] + 5, f[1] - 12, f[0] + 8, f[1] - 9.5); q.quadraticCurveTo(f[0] + 18, f[1] - 9, f[0] + 17.5, f[1]); q.closePath(); }); P.line([f[0] - 7.4, f[1] - 1.4, f[0] + 16, f[1] - 1.4], 2.8, '#e8b06a'); P.line([f[0] + 2, f[1] - 9, f[0] + 8, f[1] - 7], 1.7, '#a8643c'); };
+  const pa = h.pa === undefined ? -2.3 : h.pa, act = h.sw || h.slam || dash, hx = (act ? 9 : 22) + cos(pa) * (act ? 21 : 5), hy = (act ? -48 : -39) + sin(pa) * (act ? 18 : 5) + (act ? 0 : br * .5), held = () => { g.save(); g.translate(hx, hy); g.rotate(pa); (PEELART[h.peel] || PEELART.wood)(heat, h.reach || 1, t); g.restore(); };
+  leg(l1, C.pantLo, -4);
+  g.save(); g.translate(0, bob - 5); g.rotate(lean); if (!act) held();
+  /* pizza bag, strapped on */
+  g.save(); g.translate(-20, -47); g.rotate(-.1 + (run ? sin(ph * 2) * .05 : 0)); P.box(-15, -20, 24, 40, 4, '#e5383b'); P.box(-15, -20, 24, 11, 3, '#ff6a50', 0); P.box(-15, -9.4, 24, 3, 0, '#a81f2f', 0); P.ell(-4, 5, 7.4, 7.4, '#fff1d6', 0, 0); P.poly([-9, 1, 1, 1, -4, 10.6], heat > 1 ? '#ffb52e' : '#ffd23f', 0); P.ell(-4.8, 3.6, 1.4, 1.4, '#e5383b', 0, 0); P.ell(-2.6, 6, 1.2, 1.2, '#e5383b', 0, 0); g.restore();
+  /* the far arm, which holds the peel */
+  const sy = -54 + br * .4; if (!act) arm(11, sy + 1, hx, hy, 1, C.lo, C.md);
+  g.restore(); leg(l2, C.pant, 5); g.save(); g.translate(0, bob - 5); g.rotate(lean);
+  /* coat tails */
+  const fl = run ? -10 + sin(ph * 2) * 3 : dash ? -15 : air ? -5 + clamp((h.vy || 0) / 700, -1, 1) * 5 : sin(t * 2.2) * 1.2, up = run || dash ? 5 : air ? clamp((h.vy || 0) / 90, 0, 8) : 0; P.shape(C.lo, q => { q.moveTo(-11, -38); q.quadraticCurveTo(-16 + fl * .5, -30, -18 + fl, -20 - up); q.quadraticCurveTo(-9 + fl * .7, -20 - up * .6, -2 + fl * .3, -23); q.lineTo(3, -36); q.closePath(); }); P.line([-16.4 + fl, -21.6 - up, -3.4 + fl * .3, -24], 2.4, C.trim);
+  /* jacket: wide at the shoulders, narrow at the belt */
+  P.shape(C.md, q => { q.moveTo(-12, -61); q.quadraticCurveTo(-19, -59, -18, -51); q.quadraticCurveTo(-16, -42, -12.5, -33.5); q.lineTo(12.5, -33.5); q.quadraticCurveTo(18.6, -44, 19, -52); q.quadraticCurveTo(19, -59, 12, -61); q.closePath(); });
+  P.shape(C.lo, q => { q.moveTo(-12, -61); q.quadraticCurveTo(-19, -59, -18, -51); q.quadraticCurveTo(-16, -42, -12.5, -33.5); q.lineTo(-4, -33.5); q.quadraticCurveTo(-9.4, -46, -5, -61); q.closePath(); }, 0); P.shape(C.hi, q => { q.moveTo(8.6, -58); q.quadraticCurveTo(17.4, -57, 16.6, -51); q.quadraticCurveTo(15.6, -47, 13.8, -44); q.quadraticCurveTo(13.4, -52, 8.6, -58); }, 0);
+  P.line([7, -58, 5.4, -35], 2.2); for (const y of [-49, -42]) { P.ell(1.4, y, 1.9, 1.9, C.trim, 0, 0); P.ell(11, y, 1.9, 1.9, C.trim, 0, 0); }
+  P.box(-13.4, -37.6, 27, 6.6, 2, '#3a1c18', 2.4); P.box(1.6, -38.8, 9.4, 9, 2, C.trim, 2.2); P.box(4.6, -36, 3.6, 3.4, 1, '#3a1c18', 0);
+  /* both hands on the handle when it matters */
+  if (act) { arm(11, sy + 1, hx, hy, 1, C.lo, C.md); held(); const bx = hx - cos(pa) * 13, by = hy - sin(pa) * 13; arm(-9, sy, bx, by, 1, C.md, C.hi); fist(bx, by, pa); fist(hx, hy, pa); }
+  /* neck and scarf */
+  P.shape(C.red, q => { q.moveTo(-14.6, -63); q.quadraticCurveTo(-1, -69, 17, -63.6); q.quadraticCurveTo(20, -57.6, 13, -54.4); q.quadraticCurveTo(-1, -50.4, -13.4, -55); q.quadraticCurveTo(-18, -59, -14.6, -63); }); P.line([-11, -58, 2, -55.6, 14, -58.4], 2, C.redLo); P.line([-8, -62, 3, -59.4, 13, -62], 1.8, '#ff8a78');
+  heroHead(h, t, m0(h, dash, air, phone));
+  /* the near arm: hip, swing, phone or fist in the air */
+  if (!act) {
+    fist(hx, hy, pa); if (phone) { arm(-9, sy, 23, -50, 1, C.md, C.hi); g.save(); g.translate(26, -58); g.rotate(-.25); P.box(-6, -11, 13, 22, 3, '#1b1836', 2.4); P.box(-4, -8, 9, 16, 1, '#bff4ff', 0); g.restore(); fist(24, -50, -.3); }
+    else { let x, y, s = 1, r = 0; if (h.joy) { x = -27 + dance * 3; y = -84; s = -1; r = -.4; } else if (run) { const q = -l2[0] / RUN.s; x = -9 + q * 17; y = -36 - max(0, q) * 9 - max(0, -q) * 2; r = q * -.6; } else if (air) { x = -25; y = (h.vy || 0) < 0 ? -37 : -56; } else if (surf) { x = -31; y = -55 + sin(t * 5) * 3; } else if (h.skid) { x = -28; y = -50; } else if (h.hurtT > 0) { x = -26; y = -60; s = -1; } else { x = -9.6; y = -36 + br * .3; s = 1; r = .5; } arm(-9, sy, x, y, s, C.md, C.hi); fist(x, y, r); }
+  }
+  P.ell(-9.4, sy + .6, 7.6, 6.8, C.md, -.2, act || !phone ? 0 : 0); P.shape(C.trim, q => { q.ellipse(-10, sy - 3.6, 7.4, 3.2, -.22, 0, TAU); }, 2);
   g.restore();
+}
+/* the scarf's tails: one smooth piece of cloth each, wider toward the end, with a shaded fold, a cream stripe and a cut end */
+function drawScarf(s, face, t) {
+  const n = s.length, at = u => { const f = clamp(u, 0, 1) * (n - 1), i = min(n - 2, floor(f)), k = f - i, a = s[max(0, i - 1)], b = s[i], c = s[i + 1], d = s[min(n - 1, i + 2)], C = q => .5 * (2 * b[q] + (c[q] - a[q]) * k + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * k * k + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * k * k * k); return [C('x'), C('y')]; };
+  const tail = (len, off, col, dark, hi, stripe) => {
+    const M = 18, c = []; for (let i = 0; i <= M; i++) { const u = i / M, p = at(u * len), q = at(min(1, u * len + .02)), o = at(max(0, u * len - .02)), dx = q[0] - o[0], dy = q[1] - o[1], d = hypot(dx, dy) || 1, f = (sin(t * 7 - u * 6.5 + off * 2) * 4.4 + off * 6) * u; c.push([p[0] - dy / d * f, p[1] + dx / d * f]); }
+    const L = [], R = [], D = []; for (let i = 0; i <= M; i++) { const a = c[max(0, i - 1)], b = c[min(M, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], d = hypot(dx, dy) || 1, u = i / M, w = lerp(4.4, 9, Math.pow(u, .7)) * (1 + sin(t * 7 - u * 8 + off) * .12); D.push([dx / d, dy / d]); L.push([c[i][0] - dy / d * w, c[i][1] + dx / d * w]); R.push([c[i][0] + dy / d * w, c[i][1] - dx / d * w]); }
+    const e = c[M], d = D[M], tip = p => [p[0] + d[0] * 9, p[1] + d[1] * 9], mix = (i, k) => [lerp(L[i][0], R[i][0], k), lerp(L[i][1], R[i][1], k)], run = (g, a) => a.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
+    P.shape(col, g => { run(g, [...L, tip(L[M]), [e[0] + d[0] * 1.5, e[1] + d[1] * 1.5], tip(R[M]), ...R.slice().reverse()]); g.closePath(); }, 2.8);
+    const low = L[9][1] > R[9][1] ? 0 : 1, band = (a, b, k0, k1) => { const A = [], B = []; for (let i = a; i <= b; i++) { A.push(mix(i, k0(i / M))); B.push(mix(i, k1(i / M))); } return [...A, ...B.reverse()]; }, K = v => (low ? 1 - v : v);
+    P.shape(dark, g => { run(g, band(0, M, u => K(0), u => K(.34 + sin(u * 9 - t * 7) * .16))); g.closePath(); }, 0); P.shape(hi, g => { run(g, band(3, M - 1, u => K(.86), u => K(.74 + sin(u * 9 - t * 7) * .06))); g.closePath(); }, 0);
+    if (stripe) { P.shape('#fff1d6', g => { run(g, band(M - 5, M - 3, u => 0, u => 1)); g.closePath(); }, 0); P.shape('#dcc4a8', g => { run(g, band(M - 5, M - 3, u => K(0), u => K(.34 + sin(u * 9 - t * 7) * .16))); g.closePath(); }, 0); } };
+  P.g = G; P.vs = 0; tail(.7, -1, COAT.redLo, '#96182a', '#d93640', 0); tail(1, .5, COAT.red, '#d62a34', '#ff7a66', 1);
 }
 /* ---------- things to hit vermin with ---------- */
 const PEELART = {
@@ -208,10 +261,23 @@ const BOSSRIG = {
 };
 
 /* ---------- Frankie, at last ---------- */
+function frankieHead(t, joy) {
+  const g = P.g, C = COAT;
+  g.save(); g.translate(2, -59); g.scale(.93, .93); g.translate(-2, 59); g.rotate(joy ? sin(t * 9) * .06 : 0);
+  P.ell(-19, -100, 12, 12, C.hair); P.line([-26, -104, -18, -109, -11, -104], 2.2, '#7a3c24'); P.line([-29, -92, -8, -110], 5.6); P.line([-29, -92, -8, -110], 2.8, '#ffc63a');
+  P.box(-3, -68, 11, 12, 3, C.skinLo, 2.4); P.shape(C.hair, q => { q.moveTo(-17, -72); q.quadraticCurveTo(-25, -104, 2, -106); q.quadraticCurveTo(26, -106, 23, -84); q.lineTo(-6, -70); q.closePath(); });
+  P.shape(C.skin, q => { q.moveTo(-13, -96); q.lineTo(-12.4, -76); q.quadraticCurveTo(-10, -66, -1.6, -61.6); q.quadraticCurveTo(6, -57.6, 12, -58); q.quadraticCurveTo(18, -60, 19.8, -67); q.quadraticCurveTo(22, -76, 21.6, -96); q.closePath(); }); P.shape(C.skinLo, q => { q.moveTo(-12, -77); q.quadraticCurveTo(-10, -66, -1.6, -61.8); q.quadraticCurveTo(6, -58, 12, -58.4); q.quadraticCurveTo(3, -62, -2, -68); q.quadraticCurveTo(-6, -73, -6.6, -80); q.closePath(); }, 0);
+  P.shape(C.hair, q => { q.moveTo(-17.6, -78); q.quadraticCurveTo(-22, -104, 2, -104.6); q.quadraticCurveTo(24, -104.6, 22.8, -86); q.quadraticCurveTo(18, -95, 9, -96.6); q.quadraticCurveTo(2, -90, -6, -88); q.quadraticCurveTo(-7.6, -78, -9.6, -70); q.quadraticCurveTo(-13, -74, -17.6, -78); q.closePath(); }, 0); P.shape('#7a3c24', q => { q.moveTo(-10, -99); q.quadraticCurveTo(2, -105, 14, -100); q.quadraticCurveTo(2, -101.6, -10, -99); }, 0); P.ell(-11, -76, 3.8, 4.8, C.skin, -.1, 2.1); P.ell(-11.6, -69.6, 2, 2, '#ffc63a', 0, 1.4);
+  heroFace({}, t, joy ? 'joy' : 'calm', 1); g.restore();
+}
 function drawFrankie(t, joy) {
-  const b = joy ? -abs(sin(t * 9)) * 9 : 0, up = joy ? 1 : 0; for (const s of [-1, 1]) { P.limb(s * 7, -30 + b, s * 8, -16, s * (9 + up * 3), -6, 10, '#2f9a8c'); P.box(s * 9 - 9, -9, 20, 9, 4, '#fff6e6'); }
-  P.ell(-15, -99 + b, 13, 13, '#5b2a1c'); P.shape('#3bc0ae', g => { g.moveTo(-13, -61 + b); g.quadraticCurveTo(-19, -40, -18, -21); g.quadraticCurveTo(0, -15, 18, -21); g.quadraticCurveTo(19, -44, 13, -61 + b); g.closePath(); }); P.box(5, -50 + b, 10, 13, 2, '#fff6e6', 2); P.ell(10, -46 + b, 2.6, 2.6, '#ff4438', 0, 0);
-  P.ell(0, -79 + b, 23, 21, '#f6bd8e'); P.shape('#5b2a1c', g => { g.moveTo(-24, -74 + b); g.quadraticCurveTo(-28, -104 + b, 0, -104 + b); g.quadraticCurveTo(26, -104 + b, 24, -84 + b); g.quadraticCurveTo(8, -84 + b, 0, -94 + b); g.quadraticCurveTo(-8, -84 + b, -16, -80 + b); g.closePath(); });
-  if (joy) { P.eye(5, -79 + b, 6, { shut: 1 }); P.eye(17, -79 + b, 5.4, { shut: 1 }); P.shape('#7a1f3d', g => { g.moveTo(4, -71 + b); g.lineTo(19, -71 + b); g.quadraticCurveTo(12, -58 + b, 4, -71 + b); }, 2.2); } else { P.eye(5, -79 + b, 7.6, { lx: .4, p: .54 }); P.eye(17.5, -79 + b, 6.8, { lx: .4, p: .54 }); P.line([8, -67 + b, 13, -65 + b, 18, -67 + b], 2.2); }
-  for (const s of [-1, 1]) P.limb(s * 12, -55 + b, s * 22, -48 + b - up * 14, s * (joy ? 25 : 15), (joy ? -84 : -32) + b, 9, '#f6bd8e');
+  const C = COAT, b = joy ? -abs(sin(t * 9)) * 9 : 0, br = sin(t * 3.1) * .9, g = P.g, T = '#3bc0ae', D = '#23877c', H = '#7be4d4', hip = -40 + b;
+  const leg = (fx, x, c) => { const k = joint(x, hip, fx - 1, b * .7 - 8, 18, 16, -1); bone([x, hip, k[0], k[1], fx - 1, b * .7 - 8], 10, c); P.shape('#fff6e6', q => { const y = b * .7; q.moveTo(fx - 8.6, y); q.quadraticCurveTo(fx - 9, y - 12, fx, y - 12); q.quadraticCurveTo(fx + 6, y - 10.6, fx + 8, y - 8.6); q.quadraticCurveTo(fx + 16, y - 8, fx + 15.6, y); q.closePath(); }); P.line([fx - 7, b * .7 - 1.4, fx + 14, b * .7 - 1.4], 2.6, '#ff6d6d'); };
+  const lim = (x, y, hx, hy, s, c) => { const e = joint(x, y, hx, hy, 13, 12.5, s); bone([x, y, e[0], e[1], hx, hy], 8, C.skin); P.line([x, y, lerp(x, e[0], .62), lerp(y, e[1], .62)], 15.6); P.line([x, y, lerp(x, e[0], .62), lerp(y, e[1], .62)], 10, c); P.ell(hx, hy, 5.4, 5.2, C.skin, 0, 2.5); };
+  leg(-10, -4, D); if (joy) lim(10, -55 + b, 25, -84 + b, 1, D); else lim(10, -55 + b, 17, -34 + b, 1, D); leg(11, 5, '#2fa595');
+  P.shape(T, q => { q.moveTo(-10, -65 + b); q.quadraticCurveTo(-16.6, -62 + b, -15, -52 + b); q.quadraticCurveTo(-11, -46 + b, -14.6, -31 + b); q.quadraticCurveTo(0, -27 + b, 15.4, -31 + b); q.quadraticCurveTo(11.6, -46 + b, 15.6, -53 + b); q.quadraticCurveTo(17, -62 + b, 11, -65 + b); q.closePath(); }); P.shape(D, q => { q.moveTo(-10, -65 + b); q.quadraticCurveTo(-16.6, -62 + b, -15, -52 + b); q.quadraticCurveTo(-11, -46 + b, -14.6, -31 + b); q.lineTo(-5, -29.4 + b); q.quadraticCurveTo(-7, -46 + b, -4, -64 + b); q.closePath(); }, 0);
+  P.poly([-3, -66 + b, 5, -53 + b, 12, -66 + b], C.skin, 2.2); P.line([-13, -36 + b, 13.6, -36 + b], 1.8, H); P.line([-7, -62 + b, -4, -48 + b, 1, -45 + b], 2.6, '#3a3458'); P.line([13, -62 + b, 9, -49 + b, 1, -45 + b], 2.6, '#3a3458'); P.ell(1, -43.6 + b, 3.4, 3.4, '#c9d4e6', 0, 1.8); P.box(6.4, -45 + b, 8, 10, 1.6, '#fff6e6', 1.8); P.ell(10.4, -41.6 + b, 2, 2, '#ff4438', 0, 0);
+  /* head: same family, better hair */
+  g.save(); g.translate(0, b - 5 + br * .4); frankieHead(t, joy); g.restore();
+  if (joy) lim(-9, -56 + b, -25, -85 + b, -1, T); else lim(-9, -56 + b, -9.6, -35 + b + br * .3, 1, T);
 }

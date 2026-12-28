@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = 11;
+const VERSION = 12;
 /* core.js: maths, saved settings, input (keys, pad, touch), and all sound (synthesised, no files) */
 const { sin, cos, abs, min, max, floor, ceil, hypot, atan2, sqrt, pow, PI } = Math;
 let random = Math.random; // swapped for a seeded one while drawing, so both eyes see the same sparks
