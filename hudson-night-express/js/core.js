@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = 7;
+const VERSION = 8;
 /* core.js: maths, saved settings, input (keys, pad, touch), and all sound (synthesised, no files) */
 const { sin, cos, abs, min, max, floor, ceil, hypot, atan2, sqrt, pow, PI } = Math;
 let random = Math.random; // swapped for a seeded one while drawing, so both eyes see the same sparks
@@ -188,20 +188,4 @@ const Snd = {
       case 'thunder': N({ f: 220, to: 60, d: 1.8, v: .8, type: 'lowpass', rev: .8 }); break;
     }
   }
-};
-
-/* ---------- music: each stop has its own band, in two layers. The second comes in as the pizza heats up. ---------- */
-const LEN = { title: 36.923084, grand: 25.6, harlem: 33.684218, bronx: 30, river: 23.13254, hollow: 34.285714, bear: 30.967732, pough: 28.235283 };
-const Mus = {
-  lvl: 1, id: null, want: null, boss: false, cur: null, cache: new Map(), HOT: { title: 1.8, river: 1.6, bear: 1.4, bronx: .8 },
-  get(id) { if (!this.cache.has(id)) { if (this.cache.size > 2) { const k = [...this.cache.keys()].find(q => q !== this.id); this.cache.delete(k); } this.cache.set(id, Promise.all(['a', 'b'].map(t => fetch(`snd/mus/${id}_${t}.mp3`).then(r => r.arrayBuffer()).then(b => Snd.dec(b)))).catch(() => { this.cache.delete(id); return null; })); } return this.cache.get(id); },
-  async play(id, boss = false) {
-    this.want = [id, boss]; this.boss = boss; if (!Snd.c) return; if (this.id === id && this.cur) { for (const s of this.cur.s) s.playbackRate.setTargetAtTime(boss ? 1.06 : 1, Snd.c.currentTime, .2); return; }
-    this.fade(); this.id = id; const b = await this.get(id), c = Snd.c; if (!b || this.id !== id || this.cur) return; const t = c.currentTime + .05, o = { s: [], g: [] };
-    b.forEach((x, i) => { const s = c.createBufferSource(), g = c.createGain(); s.buffer = x; s.loop = true; s.loopStart = .3; s.loopEnd = .3 + LEN[id]; s.playbackRate.value = this.boss ? 1.06 : 1; g.gain.value = 0; g.gain.setTargetAtTime(i ? 0 : 1, t, .12); s.connect(g); g.connect(Snd.mus); s.start(t, .3); o.s.push(s); o.g.push(g); }); this.cur = o; this.last = -1;
-  },
-  fade() { const o = this.cur; this.cur = null; if (o) { const t = Snd.c.currentTime; o.g.forEach(g => g.gain.setTargetAtTime(0, t, .12)); o.s.forEach(s => s.stop(t + .8)); } },
-  stop() { this.want = null; this.fade(); this.id = null; },
-  duck(on) { if (Snd.c) Snd.musF.frequency.setTargetAtTime(on ? 520 : 18000, Snd.c.currentTime, .09); },
-  tick() { if (!this.cur) return; const v = (this.boss ? 1 : this.id === 'title' ? .75 : [0, .3, .75, 1, 1.1][clamp(this.lvl, 0, 4)]) * (this.HOT[this.id] || 1); if (v !== this.last) { this.last = v; this.cur.g[1].gain.setTargetAtTime(v, Snd.c.currentTime, .35); } }
 };

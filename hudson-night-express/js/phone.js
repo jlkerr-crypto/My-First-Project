@@ -51,7 +51,7 @@ Object.assign(UI, {
     await run(L); if (ok() && done) done();
   },
   chat(i) {
-    const s = STAGES[i], S = STORY[i], first = i === 0 && !Save.d.seen; delete Save.d.fresh; this.stop = i; this.show('chat', `${phoneHTML('fr', `night shift, Poughkeepsie · ${S.time}`)}<div class="next" style="--c:${s.c}"><h2>${s.name}</h2><p class="lead">${s.sub}</p><div class="perk" id="perk"></div>${btn('play:' + i, 'All aboard', 'go')}<div class="duo">${btn('skip', 'Faster', 's')}${first ? btn('how', 'How to play', 's') : btn('locker:peels', 'Change peel', 's')}</div></div>`, 'split talk'); Mus.get(s.song); Save.d.tone[i] = undefined;
+    const s = STAGES[i], S = STORY[i], first = i === 0 && !Save.d.seen; delete Save.d.fresh; this.stop = i; this.show('chat', `${phoneHTML('fr', `night shift, Poughkeepsie · ${S.time}`)}<div class="next" style="--c:${s.c}"><h2>${s.name}</h2><p class="lead">${s.sub}</p><div class="perk" id="perk"></div>${btn('play:' + i, 'All aboard', 'go')}<div class="duo">${btn('skip', 'Faster', 's')}${first ? btn('how', 'How to play', 's') : btn('locker:peels', 'Change peel', 's')}</div></div>`, 'split talk'); Mus.prep(s.song); Save.d.tone[i] = undefined;
     this.talk(S.chat.map(m => (m.ask ? { ...m, on: (k, tone) => { Save.d.tone[i] = tone; Save.d.log[i] = k; Save.save(); $('perk').innerHTML = `<b>${PERK[tone][0]}</b> ${PERK[tone][1]}`; } } : m)));
   },
   /* ---- the inbox ---- */

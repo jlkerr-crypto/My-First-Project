@@ -86,7 +86,7 @@ function updHero(h, dt) {
     else In.buf.atk = performance.now();
   }
   /* call the Express */
-  if (free && h.ult >= 100 && In.hit('ult')) { h.ult = 0; w.train = { t: 0, hit: new Set() }; h.inv = 2.4; h.lockT = .55; h.grin = 1; slowmo(.12, .5); banner('ALL ABOARD!', 'Stand clear of the closing vermin', '#ffd23f', 1.4); Snd.play('train'); Snd.say('ni_board', { force: 1 }); setTimeout(() => ping('train'), 1900); h.vy = min(h.vy, -260); buzz([30, 40, 90]); }
+  if (free && h.ult >= 100 && In.hit('ult')) { h.ult = 0; w.train = { t: 0, hit: new Set() }; h.inv = 2.4; h.lockT = .55; h.grin = 1; slowmo(.12, .5); banner('ALL ABOARD!', 'Stand clear of the closing vermin', '#ffd23f', 1.4); Snd.play('train'); Mus.sting(1); Snd.say('ni_board', { force: 1 }); setTimeout(() => ping('train'), 1900); h.vy = min(h.vy, -260); buzz([30, 40, 90]); }
   if (h.slam) { h.slamT += dt; h.spin += dt * 24; if (h.slamT > .13) { h.vy = 1250; h.vx *= .9; if (random() < .7) FX.add({ k: 'line', x: h.x + rnd(-20, 20), y: h.y - rnd(40, 110), vx: 0, vy: 0, len: 1, w: 3, col: '#fff6d8', life: .15 }); } h.inv = max(h.inv, .06); }
   /* run */
   const ice = w.st.ice ? .42 : 1, spd = 325 * (h.sw && h.on ? .32 : 1);
@@ -129,14 +129,14 @@ function hitFoe(e, a, h, dir) {
   if (e.fade > .5) { FX.word('…', e.x, e.y - 80, 18, '#c4f1ef', .4); return; }
   if (e.guard > 0 && !e.dizzy && dir === -e.face && !a.up) { e.guard -= pl.heavy ? 9 : hv ? 2 : 1; e.vx = dir * 160; e.squash = .6; hitstop(.05); shake(.18); Snd.play('clang'); FX.sparks(e.x - dir * 24, e.y - 36, 9, ['#fff', '#c9e2e0'], 460, dir > 0 ? PI : 0, 1.4); if (e.guard <= 0) { e.lid = false; e.stun = 1.1; e.dizzyT = 1.1; e.gen = null; e.tell = 0; FX.word('LID OFF!', e.x, e.y - 90, 24, '#c9e2e0'); FX.bits(e.x, e.y - 34, 7, ['#9fc0c4', '#c9e2e0', '#7a9aa4'], 420); Snd.play('hit', .5); addHeat(4); } else FX.word('CLANG', e.x, e.y - 84, 17, '#c9e2e0', .45); return; }
   const k = hv ? 1 : 0; hurtFoe(e, d, dir * a.kx * (pl.pull && !a.heavy ? -.75 : 1), a.ky * (pl.launch || 1), { heavy: hv, big: crit, up: a.up }); e.skv = (e.skv || 0) - dir * (hv ? 13 : 7); if (pl.ding && (h.dings = (h.dings || 0) + 1) % 5 === 0) { Snd.play('ding'); FX.word('DING!', h.x, h.y - 150, 36, '#ffd23f'); FX.ring(h.x, h.y - 50, 230, '#ffd23f', .4, 12); for (const q of W.foes) if (!q.dead && !q.boss && abs(q.x - h.x) < 240) { q.gen = null; q.tell = 0; q.hot = null; free(q); q.stun = max(q.stun, 1); q.dizzyT = 1; } } const hx = e.x - dir * e.r * .4, hy = e.y - e.h * .55;
-  hitstop(a.st * (e.dead ? 1.5 : 1) + (counter ? .05 : 0)); shake(a.heavy ? .42 : .16, dir * (a.heavy ? 11 : 4), a.up ? -7 : 0); Snd.play('hit', k ? 1 : .2, W.combo); buzz(a.heavy ? 28 : 11); Post.ab = max(Post.ab, a.heavy ? 1.3 : .35);
+  hitstop(a.st * (e.dead ? 1.5 : 1) + (counter ? .05 : 0)); shake(a.heavy ? .42 : .16, dir * (a.heavy ? 11 : 4), a.up ? -7 : 0); Snd.play('hit', k ? 1 : .2, W.combo); if (a.heavy && e.dead) Mus.sting(0); buzz(a.heavy ? 28 : 11); Post.ab = max(Post.ab, a.heavy ? 1.3 : .35);
   FX.star(hx, hy, a.heavy ? 50 : 30, h.tier > 1 ? '#ffb52e' : '#fff6d8'); FX.sparks(hx, hy, a.heavy ? 16 : 8, h.tier > 1 ? HOT : ['#fff', '#ffe9a8', W.st.c], a.heavy ? 820 : 540, dir > 0 ? 0 : PI, 1.9); if (a.heavy) FX.ring(hx, hy, 74); if (h.tier > 1) FX.fire(hx, hy, 5, 1.2);
   if (counter) { FX.word('COUNTER!', e.x, e.y - e.h - 34, 25, '#7ff0ff'); addHeat(7); } else if (a.heavy || random() < .13) FX.word(pick(a.heavy ? ['BONK!', 'THWACK!', 'KER-CRUST!', 'WHAM!', 'SPLAT!'] : ['BOP', 'PAP', 'THWIP', 'BIFF']), e.x + dir * 18, e.y - e.h - 22, a.heavy ? 32 : 18, a.heavy ? '#ffd23f' : '#fff6e0', a.heavy ? .7 : .4);
   h.thirds++; if (has('pep') && h.thirds % 3 === 0) for (let i = 0; i < has('pep'); i++) W.shots.push({ k: 'pepperoni', x: h.x + dir * 40, y: h.y - 50 - i * 22, vx: dir * 760, vy: rnd(-40, 40), r: 14, friend: 1, dmg: 11, life: .8, pierce: 1, hit: new Set([e]), rot: 0 });
   if (has('jal')) e.burn = 1 + has('jal'); if (a.air && !h.on) h.vy = min(h.vy, a.heavy ? -120 : -170);
 }
 function batBack(s, h) {
-  Snd.play(s.k === 'ball' ? 'bat' : 'parry'); hitstop(.1); shake(.3, h.face * 8); Post.shock(s.x, s.y, .55); Post.ab = 1; s.friend = 1; s.hit = new Set(); s.dmg = 26 * dmgMul(h) * (PL().bat || 1); s.life = 2; s.grav = 0; s.home = null; s.spin = 20; s.trail = 1; h.inv = max(h.inv, .18); addHeat(9); combo(); h.ult = min(100, h.ult + 6 * (1 + has('hon') * .4)); buzz(22);
+  Snd.play(s.k === 'ball' ? 'bat' : 'parry'); Mus.sting(0); hitstop(.1); shake(.3, h.face * 8); Post.shock(s.x, s.y, .55); Post.ab = 1; s.friend = 1; s.hit = new Set(); s.dmg = 26 * dmgMul(h) * (PL().bat || 1); s.life = 2; s.grav = 0; s.home = null; s.spin = 20; s.trail = 1; h.inv = max(h.inv, .18); addHeat(9); combo(); h.ult = min(100, h.ult + 6 * (1 + has('hon') * .4)); buzz(22);
   let t = null, bd = 900; for (const e of W.foes) if (!e.dead && (e.x - h.x) * h.face > -20) { const d = hypot(e.x - s.x, e.y - s.y) - (e.boss ? 400 : 0); if (d < bd) { bd = d; t = e; } } const an = t ? atan2(t.y - t.h * .5 - s.y, t.x - s.x) : h.face > 0 ? -.05 : PI + .05; s.vx = cos(an) * 1080; s.vy = sin(an) * 1080; FX.sparks(s.x, s.y, 14, ['#fff', '#7ff0ff', '#ffd23f'], 700); FX.star(s.x, s.y, 46, '#c4fbff'); FX.word(s.k === 'ball' ? 'CRACK!' : pick(['RETURN TO SENDER', 'NO THANKS', 'REFUND!']), s.x, s.y - 40, 25, '#7ff0ff');
   for (let i = 0; i < has('oli') * 2; i++) { const q = an + (i % 2 ? 1 : -1) * .3 * (1 + floor(i / 2)); W.shots.push({ ...s, hit: new Set(), vx: cos(q) * 1000, vy: sin(q) * 1000, dmg: s.dmg * .6 }); }
 }
@@ -179,7 +179,7 @@ const round10 = v => Math.round(v / 10) * 10;
 function free(e) { if (e.tok) { e.tok = 0; } }
 function killFoe(e, kx, ky, o) {
   e.dead = 1; e.dt = 0; e.hot = null; e.tell = 0; W.kills++; const last = W.lock && !W.foes.some(q => !q.dead) && !(W.arena && W.arena.left > 0); e.vx = (kx || rnd(-1, 1) * 200) * 1.25 + rnd(-60, 60); e.vy = min(ky, -260) - rnd(120, 260); e.vr = sgn(e.vx) * rnd(14, 24); e.on = false; e.hs = new Set([e]);
-  if (last && !W.boss) { slowmo(.16, .55); Post.inv = .07; Post.shock(e.x, e.y - 40, 1); shake(.6); FX.word(pick(['TO GO!', 'NEXT STOP: THE FLOOR', 'NO TIP!', 'SERVED!', 'ORDER UP!']), e.x, e.y - 130, 38, '#ffd23f', 1.1); Snd.play('hit', 1.4, 0); }
+  if (last && !W.boss) { slowmo(.16, .55); Post.inv = .07; Post.shock(e.x, e.y - 40, 1); shake(.6); FX.word(pick(['TO GO!', 'NEXT STOP: THE FLOOR', 'NO TIP!', 'SERVED!', 'ORDER UP!']), e.x, e.y - 130, 38, '#ffd23f', 1.1); Snd.play('hit', 1.4, 0); Mus.sting(1); }
   if (W.st.id === 'bronx' && abs(e.vx) > 500 && random() < .5) { e.homer = 1; e.vy -= 700; FX.word('HOME RUN!', W.hero.x, W.hero.y - 160, 32, '#e9fff0', 1.1); Snd.play('crowd'); W.score += 500; }
 }
 function burst(e) {

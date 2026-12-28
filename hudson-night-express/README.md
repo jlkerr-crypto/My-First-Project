@@ -39,7 +39,8 @@ Plain HTML, CSS and JavaScript with no build step. All art is drawn in code. Dra
 
 | File | What it holds |
 | --- | --- |
-| `js/core.js` | Saved settings, input, sound and music |
+| `js/core.js` | Saved settings, input and sound |
+| `js/band.js` | The live band: songs, players and the bandleader |
 | `js/gl.js` | The WebGL2 drawing engine |
 | `js/gfx.js` | Lighting, particles, stereo 3D |
 | `js/chars.js` | Hero, hats, enemies, bosses |
@@ -55,5 +56,5 @@ Plain HTML, CSS and JavaScript with no build step. All art is drawn in code. Dra
 ## Sound credits
 
 - Sound effects: CC0 recordings from the `game-sound-effects` package.
-- Music: written for this game and played with the GeneralUser GS soundfont by S. Christian Collins.
-- Voices: AI-generated with Kokoro-82M (Apache 2.0). No real person was recorded or imitated.
+- Music: there are no recorded songs. The game carries sampled instruments and writes each bar as you play: it picks the next section, who takes the tune, when to change key, and it answers big hits. Instruments sampled from the GeneralUser GS soundfont by S. Christian Collins.
+- Voices: all AI-generated; no real person was recorded or imitated on purpose. Frankie uses Supertonic 3 by Supertone (OpenRAIL-M). Everyone else uses Kokoro-82M (Apache 2.0).
