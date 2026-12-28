@@ -165,14 +165,14 @@ const Scene = {
     const f = this.floor; if (!f) return; const cars = W && W.gaps;
     G.fillStyle = INK; G.fillRect(x0, 240, x1 - x0, 500); 
     if (T3.on && !/harlem|pough/.test(this.st.id)) { /* the floor rolls out towards you: each strip sits nearer than the one behind it */
-      const r = f.ph / f.h, N = 14; for (let i = -1; i < N; i++) { const a = i < 0 ? 0 : 22 + i * 18, h = min(i < 0 ? 23 : 19, f.h - a); dz(PLAY + max(0, i + 1) / N * 1.7); for (let x = floor(x0 / f.w) * f.w; x < x1; x += f.w) G.drawImage(f.c, 0, a * r, f.pw, h * r, x, a - 14, f.w + .6, h); } dz(PLAY);
+      const r = f.ph / f.h, N = 14; for (let i = -1; i < N; i++) { const a = i < 0 ? 0 : 22 + i * 18, h = min(i < 0 ? 23 : 19, f.h - a); dz(PLAY + max(0, i + 1) / N * .55); for (let x = floor(x0 / f.w) * f.w; x < x1; x += f.w) G.drawImage(f.c, 0, a * r, f.pw, h * r, x, a - 14, f.w + .6, h); } dz(PLAY);
     } else for (let x = floor(x0 / f.w) * f.w; x < x1; x += f.w) G.drawImage(f.c, x, -14, f.w + .6, f.h);
     if (cars) for (const q of W.gaps) { if (q[1] < x0 || q[0] > x1) continue; G.fillStyle = '#1a0b36'; G.fillRect(q[0], -15, q[1] - q[0], 270); G.fillStyle = '#5b2084'; for (let i = 0; i < 6; i++) G.fillRect(q[0] + ((i * 71 - t * 900) % (q[1] - q[0]) + q[1] - q[0]) % (q[1] - q[0]), 30 + i * 34, 34, 5); G.fillStyle = INK; G.fillRect(q[0] - 5, -5, 7, 170); G.fillRect(q[1] - 2, -5, 7, 170); G.fillStyle = '#ffc63a'; for (const [a, b] of [[q[0] - 26, 20], [q[1] + 6, 20]]) for (let i = 0; i < 2; i++) G.fillRect(a + i * 12, 0, 6, 5); }
   },
   water(W, x0, x1, t) {
     const y = x => W.ground(x), sea = (dy, col, off = 0) => { G.fillStyle = col; G.beginPath(); G.moveTo(x0, 300); for (let x = x0; x <= x1 + 16; x += 16) G.lineTo(x, y(x + off) + dy); G.lineTo(x1 + 16, 300); G.fill(); };
-    dz(.25); sea(-15, 'rgba(70,180,200,.55)', 90); dz(PLAY); sea(0, '#1b73a4'); dz(.85); sea(16, '#155c93', 20); dz(1.3); sea(44, '#114680', 50); dz(1.9); sea(84, '#0d346c', 90); dz(PLAY);
-    G.strokeStyle = '#eafff6'; G.lineWidth = 5; G.lineJoin = 'round'; G.beginPath(); for (let x = x0; x <= x1; x += 14) (x === x0 ? G.moveTo(x, y(x)) : G.lineTo(x, y(x))); G.stroke(); G.strokeStyle = 'rgba(160,240,230,.6)'; G.lineWidth = 3; for (let k = 0; k < 3; k++) { dz(.85 + k * .5); G.setLineDash([60 + k * 20, 90]); G.lineDashOffset = x0 + t * 60 * (k + 1); G.beginPath(); for (let x = x0; x <= x1; x += 18) (x === x0 ? G.moveTo(x, y(x + k * 40) + 20 + k * 25) : G.lineTo(x, y(x + k * 40) + 20 + k * 25)); G.stroke(); } G.setLineDash([]); dz(PLAY);
+    dz(PLAY - .15); sea(-15, 'rgba(70,180,200,.55)', 90); dz(PLAY); sea(0, '#1b73a4'); dz(PLAY + .12); sea(16, '#155c93', 20); dz(PLAY + .28); sea(44, '#114680', 50); dz(PLAY + .45); sea(84, '#0d346c', 90); dz(PLAY);
+    G.strokeStyle = '#eafff6'; G.lineWidth = 5; G.lineJoin = 'round'; G.beginPath(); for (let x = x0; x <= x1; x += 14) (x === x0 ? G.moveTo(x, y(x)) : G.lineTo(x, y(x))); G.stroke(); G.strokeStyle = 'rgba(160,240,230,.6)'; G.lineWidth = 3; for (let k = 0; k < 3; k++) { dz(PLAY + .12 + k * .16); G.setLineDash([60 + k * 20, 90]); G.lineDashOffset = x0 + t * 60 * (k + 1); G.beginPath(); for (let x = x0; x <= x1; x += 18) (x === x0 ? G.moveTo(x, y(x + k * 40) + 20 + k * 25) : G.lineTo(x, y(x + k * 40) + 20 + k * 25)); G.stroke(); } G.setLineDash([]); dz(PLAY);
   },
   front(dt, t, W) {
     const st = this.st; for (const l of this.fg || []) this.tile(l, dt); G.setTransform(S, 0, 0, S, 0, 0);

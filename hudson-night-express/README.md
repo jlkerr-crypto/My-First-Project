@@ -8,15 +8,18 @@ A cartoon brawler about getting one hot birthday pizza from Grand Central to Pou
 
 ## Controls
 
-| | Keyboard | Touch |
+| | Touch, right side | Keyboard |
 | --- | --- | --- |
-| Move | A / D or arrows | Left side of the screen |
-| Swing the peel | J | Red button |
-| Jump, twice for a double | Space | Yellow button |
-| Dash | K | Teal button |
-| Call the Express | L | Train button, when it glows |
-| Uppercut | W + J | Stick up + red |
-| Belly flop | S + J in the air | Stick down + red in the air |
+| Move | Slide anywhere on the left side | A / D or arrows |
+| Swing the peel | Tap, or hold | J |
+| Jump, twice for a double | Flick up | Space |
+| Dash | Flick left or right | K |
+| Call the Express | Tap with two fingers, when it is ready | L |
+| Uppercut | Hold, then flick up | W + J |
+| Belly flop | Flick down in the air | S + J in the air |
+| Pause | Three fingers | P |
+
+The moves work anywhere on the right side, so you never need to look at your thumbs. Prefer buttons? Settings, Right thumb, Buttons.
 
 A gamepad works too. The pizza is your health: lose a slice and you have five seconds to grab it back.
 

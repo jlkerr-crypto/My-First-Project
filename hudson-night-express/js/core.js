@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = 8;
+const VERSION = 9;
 /* core.js: maths, saved settings, input (keys, pad, touch), and all sound (synthesised, no files) */
 const { sin, cos, abs, min, max, floor, ceil, hypot, atan2, sqrt, pow, PI } = Math;
 let random = Math.random; // swapped for a seeded one while drawing, so both eyes see the same sparks
@@ -19,7 +19,7 @@ const $ = id => document.getElementById(id);
 const Save = {
   key: 'hudson-night-express',
   d: { unlocked: 0, ranks: {}, tops: {}, hats: ['cap'], hat: 'cap', bank: 0, peels: ['wood'], peel: 'wood', tone: {}, log: {}, read: {}, daily: {}, boards: {}, name: '', mike: '', best: { rush: 0, surf: 0, derby: 0, boss: 0 }, seen: 0,
-    set: { sfx: 8, mus: 7, voc: 8, shake: matchMedia('(prefers-reduced-motion:reduce)').matches ? 3 : 10, flash: !matchMedia('(prefers-reduced-motion:reduce)').matches, heat: 1, btn: 1, gfx: 2, hap: true, s3: 'off', depth: 1, swap: false } },
+    set: { sfx: 8, mus: 7, voc: 8, shake: matchMedia('(prefers-reduced-motion:reduce)').matches ? 3 : 10, flash: !matchMedia('(prefers-reduced-motion:reduce)').matches, heat: 1, btn: 1, ctl: 'swipe', gfx: 2, hap: true, s3: 'off', depth: 1, swap: false } },
   load() { try { const o = JSON.parse(localStorage.getItem(this.key) || 'null'); if (o) { const s = { ...this.d.set, ...o.set }, b = { ...this.d.best, ...o.best }; Object.assign(this.d, o); this.d.set = s; this.d.best = b; } } catch (e) {} },
   save() { try { localStorage.setItem(this.key, JSON.stringify(this.d)); } catch (e) {} }
 };
@@ -34,8 +34,8 @@ const In = {
   release(a) { this.held[a] = 0; },
   hit(a, ms = 140) { const t = this.buf[a]; if (t && performance.now() - t < ms) { this.buf[a] = 0; return true; } return false; },
   x() { return clamp((this.held.right ? 1 : 0) - (this.held.left ? 1 : 0) + this.ax, -1, 1); },
-  y() { return clamp((this.held.down ? 1 : 0) - (this.held.up ? 1 : 0) + this.ay, -1, 1); },
-  clear() { this.held = {}; this.buf = {}; this.ax = this.ay = 0; },
+  y() { return clamp((this.held.down ? 1 : 0) - (this.held.up ? 1 : 0) + this.ay + (this.fy && performance.now() < this.fyT ? this.fy : 0), -1, 1); },
+  clear() { this.held = {}; this.buf = {}; this.ax = this.ay = 0; this.fy = 0; this.dd = 0; },
   poll() {
     let g = null; try { g = [...navigator.getGamepads()].find(Boolean); } catch (e) {}
     if (!g) return;
@@ -75,8 +75,32 @@ function initTouch() {
     const off = () => { b.classList.remove('on'); In.release(a); };
     b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off);
   }
+  swipePad();
   addEventListener('contextmenu', e => { if (Game.playing) e.preventDefault(); });
   addEventListener('touchmove', e => { if (Game.playing) e.preventDefault(); }, { passive: false });
+}
+/* The right thumb, without looking. The whole right side is one pad: tap to swing (hold to keep swinging), flick up to jump,
+   flick sideways to dash that way, flick down to flop, two fingers for the train, three to pause. The place never matters, only the move. */
+function swipePad() {
+  const pad = document.createElement('div'); pad.id = 'swipe'; pad.innerHTML = '<div class="leg"><b class="lu">Flick up<i>jump</i></b><b class="ll">Flick side<i>dash</i></b><b class="lc">Tap<i>swing</i></b><b class="lt">Two fingers<i>train</i></b></div>'; $('deck').insertBefore(pad, $('pads'));
+  const T = new Map(), FL = 24; let multi = 0;
+  const did = (k, x, y) => { const r = $('stage').getBoundingClientRect(); In.ges = { k, x: clamp((x - r.left) / r.width), y: clamp((y - r.top) / r.height), t: performance.now() }; const u = Save.d.ges = Save.d.ges || {}; if (!u[k]) { u[k] = 1; Save.save(); } pad.classList.toggle('known', !!(u.atk && u.jump && u.dash)); };
+  const swing = p => { if (p.on || p.dead) return; p.on = 1; In.press('atk'); did('atk', p.x, p.y); }, lift = p => { clearTimeout(p.tm); if (p.on) { p.on = 0; if (![...T.values()].some(q => q !== p && q.on)) In.release('atk'); } if (p.jump) { p.jump = 0; In.release('jump'); } };
+  const flick = (p, k) => { const was = p.on; lift(p); p.lock = k; const h = W && W.hero, air = h && !h.on;
+    if (k === 'up') { if (was && !air) { In.fy = -1; In.fyT = performance.now() + 150; In.held.atk = 0; In.press('atk'); setTimeout(() => In.release('atk'), 60); did('upper', p.x, p.y); } else { In.held.jump = 0; In.press('jump'); p.jump = 1; did('jump', p.x, p.y); } }
+    else if (k === 'down') { In.fy = 1; In.fyT = performance.now() + 150; if (air) { In.held.atk = 0; In.press('atk'); setTimeout(() => In.release('atk'), 60); did('flop', p.x, p.y); } }
+    else { In.dd = k === 'left' ? -1 : 1; In.held.dash = 0; In.press('dash'); setTimeout(() => In.release('dash'), 60); did('dash', p.x, p.y); } };
+  /* everything is timed by the finger, not by when the page got round to it, so a slow frame can't turn a flick into a tap */
+  pad.addEventListener('pointerdown', e => { e.preventDefault(); try { pad.setPointerCapture(e.pointerId); } catch (x) {} const now = e.timeStamp, p = { x: e.clientX, y: e.clientY, t: now, lock: null, h: [[now, e.clientX, e.clientY]] }; T.set(e.pointerId, p); const n = T.size;
+    if (n >= 2 && [...T.values()].every(q => now - q.t < 320 && !q.lock)) { for (const q of T.values()) { lift(q); q.dead = 1; } In.buf.atk = 0; clearTimeout(multi); if (n >= 3) { UI.pause(); did('pause', p.x, p.y); } else multi = setTimeout(() => requestAnimationFrame(() => { if (T.size > 2 || !Game.playing) return; In.held.ult = 0; In.press('ult'); setTimeout(() => In.release('ult'), 60); did(W && W.hero.ult >= 100 ? 'ult' : 'wait', p.x, p.y); }), 80); return; }
+    if (W && W.mode === 'derby') swing(p); else p.tm = setTimeout(() => requestAnimationFrame(() => { if (T.get(e.pointerId) === p && !p.lock) swing(p); }), 60); });
+  const at = (p, t, x, y) => {
+    const l = p.h[p.h.length - 1]; if (p.lock && t - l[0] > 90) { p.lock = null; p.h = [l]; } p.x = x; p.y = y; p.h.push([t, x, y]); while (p.h.length > 2 && t - p.h[0][0] > 170) p.h.shift();
+    let a = p.h[0], best = 0; for (const q of p.h) { const d = hypot(x - q[1], y - q[2]); if (d > best) { best = d; a = q; } } const dx = x - a[1], dy = y - a[2]; if (best < FL) return; const k = abs(dx) > abs(dy) * 1.15 ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down';
+    if (k === p.lock) { p.h = [[t, x, y]]; return; } if (p.lock && best < FL * 1.9) return; flick(p, k); p.h = [[t, x, y]]; };
+  pad.addEventListener('pointermove', e => { const p = T.get(e.pointerId); if (!p || p.dead) return; const L = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const q of L.length ? L : [e]) at(p, q.timeStamp || e.timeStamp, q.clientX, q.clientY); });
+  const up = e => { const p = T.get(e.pointerId); if (!p) return; if (!p.dead && !p.lock && !p.on && hypot(e.clientX - p.x, e.clientY - p.y) > 2) at(p, e.timeStamp, e.clientX, e.clientY); T.delete(e.pointerId); if (!p.dead && !p.lock && !p.on) { clearTimeout(p.tm); swing(p); setTimeout(() => { p.on = 1; lift(p); }, 50); } else lift(p); };
+  pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', e => { const p = T.get(e.pointerId); if (p) { T.delete(e.pointerId); lift(p); } });
 }
 const buzz = p => { if (SET.hap && In.touch && navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} };
 

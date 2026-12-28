@@ -9,11 +9,13 @@ let VW = 960, VH = 540, GY = 430, S = 1, HS = 1, portrait = false; // logical si
    Every draw has a "pop": how far it sits in front of (+) or behind (-) the glass, as a percentage of view width per eye.
    Far is kept inside the distance between human eyes, so nobody's eyes are asked to point outwards. */
 const T3 = { e: 0, second: false, get act() { return SET.s3 === 'sbs' && !portrait ? 1 : SET.s3 === 'ana' ? 2 : 0; }, full: false, get on() { return GLX ? this.act > 0 : this.e !== 0; } };
-const PLAY = .55; let Zc = PLAY;
+/* depth in 3D, nearest last. Scenery recedes from the play line back to FAR; everyone who shares the ground shares PLAY;
+   hit words and flying bits stay under TOP; everything you read sits on one flat plane, HUDZ, in front of it all. */
+const FAR = -1.05, PLAY = .2, WORDZ = .45, TOP = .6, HUDZ = .72; let Zc = PLAY;
 const popOf = p => (p < 0 ? p * min(SET.depth, 1.15) : min(p * SET.depth, 3.4)) * VW * .01;
 /* on the graphics chip depth is stored in each vertex; on the old path it is a sideways nudge per eye */
 const ex = p => { if (GLX) { G.pop = T3.act ? popOf(p) * S : 0; return 0; } return T3.e ? -T3.e * popOf(p) : 0; };
-const layerPop = p => (p > 1 ? 2.1 : -.8 + (PLAY + .8) * p);
+const layerPop = p => (p > 1 ? .5 : FAR + (PLAY - FAR) * p);
 const dz = p => { Zc = p; worldXf(); };
 const cam = { x: 0, y: 0, zoom: 1, tz: 1, trauma: 0, kx: 0, ky: 0, rot: 0 };
 const Q = { scale: 1, slow: 0, fast: 0 };
@@ -171,7 +173,7 @@ function glow(x, y, r, col, a = 1, g = G) {
 /* ---------- particles ---------- */
 let parts = [];
 const FX = {
-  add(o) { if (T3.second) return o; const Z = { bit: [.6, 3.4], spark: [.6, 4.2], star: [1, 1], feather: [.7, 1.3], puff: [.5, .8], steam: [.6, .3], fire: [.7, .9], word: [1.5, .3], num: [1.2, .4], ring: [.6, .8], line: [.8, 0] }[o.k] || [.6, 0]; o.z = Z[0]; o.vz = rnd(Z[1]); if (parts.length > (SET.gfx > 0 ? GLX ? 900 : 460 : 260)) parts.shift(); o.t = 0; o.life = o.life || .5; o.vx = o.vx || 0; o.vy = o.vy || 0; o.rot = o.rot || 0; parts.push(o); return o; },
+  add(o) { if (T3.second) return o; const Z = { bit: [PLAY, 2.4], spark: [PLAY, 2.6], star: [PLAY, .5], feather: [PLAY, .8], puff: [PLAY, .3], steam: [PLAY, 0], fire: [PLAY, .3], word: [WORDZ, 0], num: [WORDZ, 0], ring: [PLAY, .3], line: [PLAY, 0] }[o.k] || [PLAY, 0]; o.z = Z[0]; o.vz = rnd(Z[1]); if (parts.length > (SET.gfx > 0 ? GLX ? 900 : 460 : 260)) parts.shift(); o.t = 0; o.life = o.life || .5; o.vx = o.vx || 0; o.vy = o.vy || 0; o.rot = o.rot || 0; parts.push(o); return o; },
   sparks(x, y, n, col, sp = 520, dir = null, spread = PI) { for (let i = 0; i < n; i++) { const a = dir === null ? rnd(TAU) : dir + rnd(-spread, spread) * .5, v = rnd(.3, 1) * sp; this.add({ k: 'spark', x, y, vx: cos(a) * v, vy: sin(a) * v, col: Array.isArray(col) ? pick(col) : col, w: rnd(2, 5), life: rnd(.14, .38), drag: 5, gr: 500 }); } },
   puff(x, y, n = 5, col = '#fff1d6', sp = 90, r = 11) { for (let i = 0; i < n; i++) this.add({ k: 'puff', x: x + rnd(-8, 8), y: y + rnd(-6, 3), vx: rnd(-sp, sp), vy: rnd(-sp * .7, 0), r: rnd(r * .5, r), col, life: rnd(.25, .55), drag: 4 }); },
   bits(x, y, n, cols, sp = 330) { for (let i = 0; i < n; i++) this.add({ k: 'bit', x, y, vx: rnd(-sp, sp), vy: rnd(-sp * 1.4, -40), w: rnd(4, 11), h: rnd(3, 8), col: pick(cols), life: rnd(.6, 1.2), gr: 1300, rot: rnd(TAU), vr: rnd(-14, 14), bounce: 1 }); },
@@ -191,7 +193,7 @@ const FX = {
   },
   draw(g, words) {
     for (const p of parts) {
-      const isW = p.k === 'word' || p.k === 'num'; if (words === 2 ? p.k !== 'steam' : isW !== words || p.k === 'steam') continue; /* steam goes in its own pass, behind the courier */ const u = p.t / p.life, q = 1 - u; if (T3.on) { Zc = p.z + p.vz * p.t; worldXf(g); const k = 1 + max(0, Zc - .7) * .4; if (!isW && k > 1.02) { g.translate(p.x, p.y); g.scale(k, k); g.translate(-p.x, -p.y); } }
+      const isW = p.k === 'word' || p.k === 'num'; if (words === 2 ? p.k !== 'steam' : isW !== words || p.k === 'steam') continue; /* steam goes in its own pass, behind the courier */ const u = p.t / p.life, q = 1 - u; if (T3.on) { const raw = p.z + p.vz * p.t; Zc = min(TOP, raw); worldXf(g); const k = 1 + max(0, raw - .7) * .4; if (!isW && k > 1.02) { g.translate(p.x, p.y); g.scale(k, k); g.translate(-p.x, -p.y); } }
       switch (p.k) {
         case 'spark': { const l = .034; g.strokeStyle = p.col; g.lineWidth = p.w * q; g.lineCap = 'round'; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * l, p.y - p.vy * l); g.stroke(); break; }
         case 'puff': g.fillStyle = p.col; g.globalAlpha = q * .85; g.beginPath(); g.arc(p.x, p.y, p.r * (.6 + u), 0, TAU); g.fill(); g.globalAlpha = 1; break;
